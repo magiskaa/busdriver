@@ -363,6 +363,12 @@ h2 {
 	sm:right-8 sm:top-8 sm:w-[50px] sm:h-[50px]
 }
 
+.host-crown-icon {
+	@apply
+	absolute left-0 bottom-6 text-yellow-400 w-[40px] h-[30px]
+	sm:left-0 sm:bottom-7 sm:w-[50px] sm:h-[40px]
+}
+
 .trash-can-icon {
 	@apply
 	text-red-700 !w-[28px] !h-[28px]

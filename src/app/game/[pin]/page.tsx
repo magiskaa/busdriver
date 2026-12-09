@@ -10,6 +10,7 @@ import Image from "next/image";
 import { ToastContainer, toast, Slide } from 'react-toastify';
 import { useGameEmotes } from "@/hooks/useGameEmotes";
 import { BiWinkSmile } from "react-icons/bi";
+import { TbCrownFilled } from "react-icons/tb";
 
 
 export default function GamePage({ params }: { params: Promise<{ pin: string }>; }) {
@@ -1095,24 +1096,30 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                         {players ? players.map((player, index) => (
                             <div key={player._id} className="player-div">
                                 <div 
-                                    className="player-name-div"
+                                    className="player-name-div relative"
                                     onClick={() => {
                                         setIsProfile(true);
                                         setProfileId(player._id);
                                     }}
                                 >
                                     <div className="profile-pic-div-non-absolute relative">
-                                        {player?.imageUrl ? (
-                                            <Image 
-                                                src={player.imageUrl} 
-                                                alt="Avatar" 
-                                                fill
-                                                className="object-cover"
-                                            />
-                                        ) : (
-                                            <IoPerson className="profile-pic-icon" />
-                                        )}
+                                        <div>
+                                            {player?.imageUrl ? (
+                                                <Image 
+                                                    src={player.imageUrl} 
+                                                    alt="Avatar" 
+                                                    fill
+                                                    className="object-cover"
+                                                />
+                                            ) : (
+                                                <IoPerson className="profile-pic-icon" />
+                                            )}
+
+                                        </div>
                                     </div>
+
+                                    {isHost && (<TbCrownFilled className="host-crown-icon" />)}
+                                    
                                     <p className="player-p">
                                         {player.username || `Player ${index}`}
                                     </p>

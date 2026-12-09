@@ -247,6 +247,9 @@ export default function Home() {
 
 				<div className="flex flex-col items-center justify-start h-[160px] overflow-y-auto border-t border-zinc-700 mt-1.5 sm:h-[350px]">
 					<p className="main-p !mt-0 !border-0">
+						10.12.2026 - Added your email under your username in profile, added a crown above the game host. 
+					</p>
+					<p className="main-p !mt-0 !border-0">
 						2.10.2026 - Added achievements and driving record to profile when inspecting it, added animations to card revealing and playing, added card colors to tied and driving phases, made the emotes bigger, fixed the toast notification, changed some texts and buttons to card back color. 
 					</p>
 					<p className="main-p">

@@ -148,6 +148,7 @@ export default function ProfilePage() {
                     
                     <div className="overflow-hidden">
                         <h2 className="!text-2xl truncate max-w-[200px]">{user?.username || "Username"}</h2>
+                        <h2 className="!text-[12px] !font-normal text-zinc-500">{user?.email || "Email"}</h2>
                     </div>
 
                     <CiMenuKebab 
