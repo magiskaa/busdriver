@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 
-export const getCardColors = query({
+export const getCards = query({
     args: {
         userId: v.id("users")
     },
@@ -15,35 +15,13 @@ export const getCardColors = query({
             backColor: cards?.backColor ?? "bg-blue-600",
             faceColor: cards?.faceColor ?? "bg-white",
             colors: cards?.colors ?? [],
+            backPattern: cards?.backPattern ?? "default",
+            facePattern: cards?.facePattern ?? "none",
+            patterns: cards?.patterns ?? [],
+            backEffect: cards?.backEffect ?? "none",
+            faceEffect: cards?.faceEffect ?? "none",
+            effects: cards?.effects ?? [],
         };
-    },
-});
-
-export const getCards = mutation({
-    args: {
-        userId: v.id("users")
-    },
-    handler: async (ctx, args) => {
-        const cards = await ctx.db
-            .query("cards")
-            .withIndex("by_userId", (query) => query.eq("userId", args.userId))
-            .unique();
-
-        if (!cards) {
-            await ctx.db.insert("cards", {
-                userId: args.userId,
-                backColor: "bg-blue-600",
-                faceColor: "bg-white",
-                colors: [],
-            });
-
-            return {
-                userId: args.userId,
-                backColor: "bg-blue-600",
-                faceColor: "bg-white",
-                colors: [],
-            };
-        } else return cards;
     },
 });
 

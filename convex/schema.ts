@@ -81,6 +81,12 @@ export default defineSchema({
         backColor: v.optional(v.string()),
         faceColor: v.optional(v.string()),
         colors: v.optional(v.array(v.string())),
+        backPattern: v.optional(v.string()),
+        facePattern: v.optional(v.string()),
+        patterns: v.optional(v.array(v.string())),
+        backEffect: v.optional(v.string()),
+        faceEffect: v.optional(v.string()),
+        effects: v.optional(v.array(v.string())),
     }).index("by_userId", ["userId"]),
     achievements: defineTable({
         userId: v.id("users"),

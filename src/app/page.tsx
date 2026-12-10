@@ -249,7 +249,7 @@ export default function Home() {
 					<p className="main-p !mt-0 !border-0">
 						10.12.2026 - Added your email under your username in profile, added a crown above the game host. 
 					</p>
-					<p className="main-p !mt-0 !border-0">
+					<p className="main-p">
 						2.10.2026 - Added achievements and driving record to profile when inspecting it, added animations to card revealing and playing, added card colors to tied and driving phases, made the emotes bigger, fixed the toast notification, changed some texts and buttons to card back color. 
 					</p>
 					<p className="main-p">

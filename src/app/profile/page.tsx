@@ -23,11 +23,11 @@ export default function ProfilePage() {
     const user = useQuery(api.users.getUser);
     const stats = useQuery(api.stats.getStats, userId ? { userId: userId } : "skip");
     const games = useQuery(api.stats.getGames, userId ? { userId: userId } : "skip");
+    const cards = useQuery(api.cards.getCards, userId ? { userId: userId } : "skip");
     const achievementProgress = useQuery(api.achievements.getAchievements, {});
     
     const updateUser = useMutation(api.users.update);
     const generateUploadUrl = useMutation(api.users.generateUploadUrl);
-    const cards = useMutation(api.cards.getCards);
     const updateCards = useMutation(api.cards.updateCards);
 
     const [isMenu, setIsMenu] = useState<boolean>(false);
@@ -179,10 +179,9 @@ export default function ProfilePage() {
                                     className="flex flex-row items-center justify-between border-b-1 border-zinc-500 py-1.5 px-0.5"
                                     onClick={async () => {
                                         if (userId) {
-                                            const current = await cards({ userId });
-                                            setBackColor(current.backColor ?? "bg-blue-600");
-                                            setFaceColor(current.faceColor ?? "bg-white");
-                                            setUnlockedColors(current.colors ?? []);
+                                            setBackColor(cards?.backColor ?? "bg-blue-600");
+                                            setFaceColor(cards?.faceColor ?? "bg-white");
+                                            setUnlockedColors(cards?.colors ?? []);
                                         }
                                         setIsModify(true);
                                         setIsMenu(false);

@@ -4,7 +4,7 @@ import { use, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import { Id } from "../../../../convex/_generated/dataModel";
-import { IoPerson, IoArrowBack, IoCheckmark, IoClose, IoAdd, IoRemove, IoBus, IoCog, IoTrash, IoExitOutline, IoPersonAdd } from "react-icons/io5";
+import { IoPerson, IoArrowBack, IoCheckmark, IoClose, IoAdd, IoRemove, IoBus, IoCog, IoTrash, IoExitOutline, IoPersonAdd, IoMenu } from "react-icons/io5";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { ToastContainer, toast, Slide } from 'react-toastify';
@@ -23,7 +23,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
     const game = useQuery(api.games.getGame, gamePin ? { pin: gamePin } : "skip");
     const players = useQuery(api.games.getPlayers, game?.players ? { pin: gamePin, ids: game.players } : "skip");
     const ongoingGame = useQuery(api.games.getOngoing, userId ? { userId: userId } : "skip");
-    const cardColors = useQuery(api.cards.getCardColors, userId ? { userId } : "skip");
+    const cards = useQuery(api.cards.getCards, userId ? { userId } : "skip");
     
     const leaveGame = useMutation(api.games.leave);
     const readyUp = useMutation(api.games.ready);
@@ -106,6 +106,25 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
         if (color === "bg-blue-600") return "!text-blue-600";
         if (color === "bg-white") return "!text-white";
         return "";
+    };
+
+    const getCardPatternClass = (pattern?: string) => {
+        if (!pattern || pattern === "none" || pattern === "default" || !/^[a-z0-9-]+$/.test(pattern)) return "";
+        return `card-pattern-${pattern}`;
+    };
+
+    const renderDefaultBackPattern = () => {
+        if ((cards?.backPattern ?? "default") !== "default") return null;
+        return (
+            <div className="card-middle relative">
+                <p className="card-middle-p">?</p>
+            </div>
+        );
+    };
+
+    const renderCardEffect = (effect?: string) => {
+        if (!effect || effect === "none" || effect === "default" || !/^[a-z0-9-]+$/.test(effect)) return null;
+        return <span className={`card-effect card-effect-${effect}`} aria-hidden="true" />;
     };
     
     const isHost = game?.host === user?._id;
@@ -391,12 +410,11 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                     <div 
                         key={index} 
                         onClick={() => canReveal && userId && revealDriveCard({ pin: gamePin, userId: userId, index })}
-                        className={`card ${getCardColorClass(cardColors?.backColor)} ${canReveal ? "border-white cursor-pointer hover:bg-blue-700 shadow-white/20" : cardsLocked ? "opacity-60 border-zinc-600 cursor-not-allowed" : "opacity-70 border-zinc-500"}`}
-                        style={cardColors?.backColor.startsWith("#") ? { backgroundColor: cardColors.backColor } : undefined}
+                        className={`card card-with-effect ${getCardColorClass(cards?.backColor)} ${getCardPatternClass(cards?.backPattern)} ${canReveal ? "border-white cursor-pointer hover:bg-blue-700 shadow-white/20" : cardsLocked ? "opacity-60 border-zinc-600 cursor-not-allowed" : "opacity-70 border-zinc-500"}`}
+                        style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
                     >
-                        <div className="card-middle">
-                            <p className="card-middle-p">?</p>
-                        </div>
+                        {renderCardEffect(cards?.backEffect)}
+                        {renderDefaultBackPattern()}
                     </div>
                 );
             }
@@ -404,10 +422,11 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
             return (
                 <div 
                     key={index} 
-                    className={`card-revealed card-flip-in ${getCardColorClass(cardColors?.faceColor)} ${isPenaltyRank ? "border-red-500 ring-2 ring-red-500 shadow-red-500/50" : cardsLocked ? "opacity-80 border-zinc-400" : "border-yellow-400 shadow-yellow-400/40"}`}
-                    style={cardColors?.faceColor.startsWith("#") ? { backgroundColor: cardColors.faceColor } : undefined}
+                    className={`card-revealed card-flip-in card-with-effect ${getCardColorClass(cards?.faceColor)} ${getCardPatternClass(cards?.facePattern)} ${isPenaltyRank ? "border-red-500 ring-2 ring-red-500 shadow-red-500/50" : cardsLocked ? "opacity-80 border-zinc-400" : "border-yellow-400 shadow-yellow-400/40"}`}
+                    style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
                 >
-                    <p className={`card-revealed-p ${isRed ? "text-red-600" : "text-black"}`}>
+                    {renderCardEffect(cards?.faceEffect)}
+                    <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600" : "text-black"}`}>
                         {card}
                     </p>
                 </div>
@@ -504,7 +523,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                     }
 
                     <p className="flex-1 text-zinc-400 text-xs sm:text-base">LOSER</p>
-                    <p className={`text-2xl font-bold mb-2 sm:text-3xl ${getCardColorTextClass(cardColors?.backColor)}`} style={cardColors?.backColor.startsWith("#") ? { color: cardColors.backColor } : undefined}>{players?.find(player => player._id === loser)?.username ?? "Username"}</p>
+                    <p className={`text-2xl font-bold mb-2 sm:text-3xl ${getCardColorTextClass(cards?.backColor)}`} style={cards?.backColor.startsWith("#") ? { color: cards.backColor } : undefined}>{players?.find(player => player._id === loser)?.username ?? "Username"}</p>
                     
                     <strong className="relative text-4xl text-white sm:text-5xl">{game.drive.sips}
                         <span className="absolute -right-9 text-zinc-400 text-sm sm:text-base">
@@ -518,8 +537,8 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                         <div className="main-div max-w-md !p-2 sm:!p-3">
                             <h2 className="text-center py-1">Emote</h2>
                             <p 
-                                className={`text-center font-bold mb-3 ${getCardColorTextClass(cardColors?.backColor)}`}
-                                style={cardColors?.backColor.startsWith("#") ? { color: cardColors.backColor } : undefined}
+                                className={`text-center font-bold mb-3 ${getCardColorTextClass(cards?.backColor)}`}
+                                style={cards?.backColor.startsWith("#") ? { color: cards.backColor } : undefined}
                             >
                                 Choose your emote
                             </p>
@@ -560,12 +579,11 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                     <div 
                         key={index} 
                         onClick={() => userId && pickCard({ pin: gamePin, userId: userId, index })}
-                        className={`card ${getCardColorClass(cardColors?.backColor)}`}
-                        style={cardColors?.backColor.startsWith("#") ? { backgroundColor: cardColors.backColor } : undefined}
+                        className={`card card-with-effect ${getCardColorClass(cards?.backColor)} ${getCardPatternClass(cards?.backPattern)}`}
+                        style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
                     >
-                        <div className="card-middle">
-                            <p className="card-middle-p">?</p>
-                        </div>
+                        {renderCardEffect(cards?.backEffect)}
+                        {renderDefaultBackPattern()}
                     </div>
                 );
             }
@@ -573,12 +591,11 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
             return (
                 <div 
                     key={index}
-                    className={`bg-blue-800 rounded-lg w-[56px] h-[77px] flex items-center justify-center shadow-md shrink-0 border-2 transition-all border-white shadow-white/20 border-yellow-400 ring-3 ring-yellow-400 sm:w-[80px] sm:h-[110px] ${getCardColorClass(cardColors?.backColor)}`}
-                    style={cardColors?.backColor.startsWith("#") ? { backgroundColor: cardColors.backColor } : undefined}
+                    className={`bg-blue-800 rounded-lg w-[56px] h-[77px] flex items-center justify-center shadow-md shrink-0 border-2 transition-all border-white shadow-white/20 border-yellow-400 ring-3 ring-yellow-400 sm:w-[80px] sm:h-[110px] card-with-effect ${getCardColorClass(cards?.backColor)} ${getCardPatternClass(cards?.backPattern)}`}
+                    style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
                 >
-                    <div className="card-middle">
-                        <p className="card-middle-p">?</p>
-                    </div>
+                    {renderCardEffect(cards?.backEffect)}
+                    {renderDefaultBackPattern()}
                 </div>
             );
         };
@@ -615,22 +632,22 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                 <p className="text-base font-semibold truncate max-w-[95px] sm:text-lg sm:max-w-[115px]">{player.username}</p>
                                 {card && revealed ? (
                                     <div 
-                                        className={`card-revealed card-flip-in ${getCardColorClass(cardColors?.faceColor)} ${isLoser ? "border-red-500 ring-3 ring-red-500 shadow-red-500/50" : ""}`}
-                                        style={cardColors?.faceColor.startsWith("#") ? { backgroundColor: cardColors.faceColor } : undefined}
+                                        className={`card-revealed card-flip-in card-with-effect ${getCardColorClass(cards?.faceColor)} ${getCardPatternClass(cards?.facePattern)} ${isLoser ? "border-red-500 ring-3 ring-red-500 shadow-red-500/50" : ""}`}
+                                        style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
                                     >
-                                        <p className={`card-revealed-p ${isRed ? "text-red-600" : "text-black"}`}>
+                                        {renderCardEffect(cards?.faceEffect)}
+                                        <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600" : "text-black"}`}>
                                             {card}
                                         </p>
                                     </div>
                                 ) : card ? (
                                     <div 
-                                        className={`card ${getCardColorClass(cardColors?.backColor)}`}
+                                        className={`card card-with-effect ${getCardColorClass(cards?.backColor)} ${getCardPatternClass(cards?.backPattern)}`}
                                         onClick={() => userId && tiedPlayer?.cardPicked !== undefined && revealTieBreaker({ pin: gamePin, userId: userId })}
-                                        style={cardColors?.backColor.startsWith("#") ? { backgroundColor: cardColors.backColor } : undefined}
+                                        style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
                                     >
-                                        <div className="card-middle">
-                                            <p className="card-middle-p">?</p>
-                                        </div>
+                                        {renderCardEffect(cards?.backEffect)}
+                                        {renderDefaultBackPattern()}
                                     </div>
                                 ) : (
                                     <div className="rounded-lg w-[56px] h-[77px] shadow-md shrink-0 border-2 transition-all border-zinc-500 shadow-white/10 sm:w-[80px] sm:h-[110px]"></div>
@@ -644,7 +661,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                     <div className="flex flex-col items-center justify-center sm:mt-2">
                         <p className="text-sm flex-1 text-zinc-400 sm:text-lg">LOSER</p>
                         <p className="text-2xl font-semibold mb-6 sm:text-3xl sm:mb-8">{players?.find(p => p._id === game.drive.loser)?.username || "Username"}</p>
-                        <p className={`text-xl font-bold text-center ${getCardColorTextClass(cardColors?.backColor)} sm:text-2xl`} style={cardColors?.backColor.startsWith("#") ? { color: cardColors.backColor } : undefined}>The driving will begin in 5 seconds...</p>
+                        <p className={`text-xl font-bold text-center ${getCardColorTextClass(cards?.backColor)} sm:text-2xl`} style={cards?.backColor.startsWith("#") ? { color: cards.backColor } : undefined}>The driving will begin in 5 seconds...</p>
                     </div>
                 )}
             </main>
@@ -681,12 +698,11 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                     <div 
                         key={index} 
                         onClick={() => revealCard({ pin: gamePin, index })}
-                        className={`card ${getCardColorClass(cardColors?.backColor)} ${isActiveRow ? "card-active" : "card-inactive"}`}
-                        style={cardColors?.backColor.startsWith("#") ? { backgroundColor: cardColors.backColor } : undefined}
+                        className={`card card-with-effect ${getCardColorClass(cards?.backColor)} ${getCardPatternClass(cards?.backPattern)} ${isActiveRow ? "card-active" : "card-inactive"}`}
+                        style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
                     >
-                        <div className="card-middle">
-                            <p className="card-middle-p">?</p>
-                        </div>
+                        {renderCardEffect(cards?.backEffect)}
+                        {renderDefaultBackPattern()}
                     </div>
                 );
             }
@@ -694,10 +710,11 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
             return (
                 <div 
                     key={index} 
-                    className={`card-revealed card-flip-in ${getCardColorClass(cardColors?.faceColor)} ${isActiveRow ? "card-revealed-active" : "card-inactive"}`}
-                    style={cardColors?.faceColor.startsWith("#") ? { backgroundColor: cardColors.faceColor } : undefined}
+                    className={`card-revealed card-flip-in card-with-effect ${getCardColorClass(cards?.faceColor)} ${getCardPatternClass(cards?.facePattern)} ${isActiveRow ? "card-revealed-active" : "card-inactive"}`}
+                    style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
                 >
-                    <p className={`card-revealed-p ${isRed ? "text-red-600" : "text-black"}`}>
+                    {renderCardEffect(cards?.faceEffect)}
+                    <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600" : "text-black"}`}>
                         {card}
                     </p>
                 </div>
@@ -744,9 +761,9 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                         hand?.cards.map((_, idx) => (
                                             <div 
                                                 key={idx} 
-                                                className={`rounded-sm w-[12px] h-[19px] border border-white/60 shadow-sm shadow-black/50 sm:w-[15px] sm:h-[24px] ${getCardColorClass(cardColors?.backColor)}`}
-                                                style={cardColors?.backColor.startsWith("#") ? { backgroundColor: cardColors.backColor } : undefined}
-                                            ></div>
+                                                className={`rounded-sm w-[12px] h-[19px] border border-white/60 shadow-sm shadow-black/50 sm:w-[15px] sm:h-[24px] card-with-effect ${getCardColorClass(cards?.backColor)} ${getCardPatternClass(cards?.backPattern)}`}
+                                                style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
+                                            >{renderCardEffect(cards?.backEffect)}</div>
                                         ))
                                     ) : (
                                         <p className=""></p>
@@ -817,8 +834,8 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                         <div className="main-div max-w-md !p-2 sm:!p-3">
                             <h2 className="text-center py-1">Emote</h2>
                             <p 
-                                className={`text-center font-bold mb-3 ${getCardColorTextClass(cardColors?.backColor)}`}
-                                style={cardColors?.backColor.startsWith("#") ? { color: cardColors.backColor } : undefined}
+                                className={`text-center font-bold mb-3 ${getCardColorTextClass(cards?.backColor)}`}
+                                style={cards?.backColor.startsWith("#") ? { color: cards.backColor } : undefined}
                             >
                                 Choose your emote
                             </p>
@@ -912,10 +929,11 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                             setPlayingCardIndex(null);
                                         }
                                     }}
-                                    className={`card-revealed ${getCardColorClass(cardColors?.faceColor)} ${isPlayingCard ? "card-play-out" : canPlay && playingCardIndex === null ? "cursor-pointer border-yellow-400 ring-2 ring-yellow-400 -translate-y-1.5 shadow-yellow-400/40" : "opacity-85 border-zinc-300"}`}
-                                    style={cardColors?.faceColor.startsWith("#") ? { backgroundColor: cardColors.faceColor } : undefined}
+                                    className={`card-revealed card-with-effect ${getCardColorClass(cards?.faceColor)} ${getCardPatternClass(cards?.facePattern)} ${isPlayingCard ? "card-play-out" : canPlay && playingCardIndex === null ? "cursor-pointer border-yellow-400 ring-2 ring-yellow-400 -translate-y-1.5 shadow-yellow-400/40" : "opacity-85 border-zinc-300"}`}
+                                    style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
                                 >
-                                    <p className={`card-revealed-p ${isRed ? "text-red-600" : "text-black"}`}>
+                                    {renderCardEffect(cards?.faceEffect)}
+                                    <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600" : "text-black"}`}>
                                         {card}
                                     </p>
                                 </div>
@@ -932,8 +950,8 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                         <div className="main-div max-w-md !p-2 sm:!p-3">
                             <h2 className="text-center py-1">Distribute Sips</h2>
                             <p 
-                                className={`text-blue-500 text-center font-bold mb-3 ${getCardColorTextClass(cardColors?.backColor)}`}
-                                style={cardColors?.backColor.startsWith("#") ? { color: cardColors.backColor } : undefined}
+                                className={`text-blue-500 text-center font-bold mb-3 ${getCardColorTextClass(cards?.backColor)}`}
+                                style={cards?.backColor.startsWith("#") ? { color: cards.backColor } : undefined}
                             >
                                 Sips: {Object.values(sipDistribution.assignments).reduce((a, b) => a + b, 0)} / {sipDistribution.total}
                             </p>
@@ -980,8 +998,8 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                                             });
                                                         }
                                                     }}
-                                                    className={`!w-[40px] !h-[40px] !rounded-full flex items-center justify-center ${getCardColorClass(cardColors?.backColor)} sm:!w-[50px] sm:!h-[50px]`}
-                                                    style={cardColors?.backColor.startsWith("#") ? { backgroundColor: cardColors.backColor } : undefined}
+                                                    className={`!w-[40px] !h-[40px] !rounded-full flex items-center justify-center ${getCardColorClass(cards?.backColor)} sm:!w-[50px] sm:!h-[50px]`}
+                                                    style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
                                                 >
                                                     <IoRemove size={25} />
                                                 </button>
@@ -1001,8 +1019,8 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                                             });
                                                         }
                                                     }}
-                                                    className={`!w-[40px] !h-[40px] !rounded-full flex items-center justify-center ${getCardColorClass(cardColors?.backColor)} sm:!w-[50px] sm:!h-[50px]`}
-                                                    style={cardColors?.backColor.startsWith("#") ? { backgroundColor: cardColors.backColor } : undefined}
+                                                    className={`!w-[40px] !h-[40px] !rounded-full flex items-center justify-center ${getCardColorClass(cards?.backColor)} sm:!w-[50px] sm:!h-[50px]`}
+                                                    style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
                                                 >
                                                     <IoAdd size={25} />
                                                 </button>
@@ -1064,7 +1082,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
 
                 {isHost ? (
                     <div className="settings-div">
-                        <IoCog className="back-arrow-icon" onClick={() => setIsSettings(true)} />
+                        <IoMenu className="back-arrow-icon" onClick={() => setIsSettings(true)} />
                     </div>
                 ) : (
                     <div className="settings-div">
@@ -1085,8 +1103,8 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                             {Array.from({ length: cardCount || 5 }).map((_, idx) => (
                                 <div 
                                     key={idx} 
-                                    className={`rounded-sm w-[12px] h-[19px] border border-white/60 shadow-sm shadow-black/50 sm:w-[15px] sm:h-[24px] ${getCardColorClass(cardColors?.backColor)}`}
-                                    style={cardColors?.backColor.startsWith("#") ? { backgroundColor: cardColors.backColor } : undefined}
+                                    className={`rounded-sm w-[12px] h-[19px] border border-white/60 shadow-sm shadow-black/50 sm:w-[15px] sm:h-[24px] ${getCardColorClass(cards?.backColor)}`}
+                                    style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
                                 ></div>
                             ))}
                         </div>
