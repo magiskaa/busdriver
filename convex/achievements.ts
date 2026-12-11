@@ -1,5 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { query } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
+import type { MutationCtx } from "./_generated/server";
+import type { Doc, Id } from "./_generated/dataModel";
 import { v } from "convex/values";
 
 export const achievementCategories = {
@@ -82,6 +84,111 @@ export const achievementCategories = {
 		],
 	},
 } as const;
+
+type AchievementStats = Pick<
+	Doc<"stats">,
+	"games" | "lostGames" | "currentLosingStreak" | "sipsGiven" | "sipsReceived" | "drivingRecord"
+>;
+
+export async function syncAchievementsForUser(
+	ctx: MutationCtx,
+	userId: Id<"users">,
+	stats: AchievementStats | null,
+) {
+	const achievementDoc = await ctx.db
+		.query("achievements")
+		.withIndex("by_userId", (q) => q.eq("userId", userId))
+		.unique();
+	const earnedAchievements = achievementDoc?.achieved ?? [];
+	const newAchievements: { category: string; name: string; date: string }[] = [];
+
+	for (const [category, definition] of Object.entries(achievementCategories)) {
+		const value = stats?.[definition.metric] ?? 0;
+		for (const milestone of definition.milestones) {
+			const alreadyEarned = earnedAchievements.some(
+				(achievement) => achievement.category === category && achievement.name === milestone.name,
+			);
+			if (value >= milestone.required && !alreadyEarned) {
+				newAchievements.push({ category, name: milestone.name, date: new Date().toISOString() });
+			}
+		}
+	}
+
+	if (newAchievements.length > 0) {
+		if (achievementDoc) {
+			await ctx.db.patch(achievementDoc._id, {
+				achieved: [...earnedAchievements, ...newAchievements],
+			});
+		} else {
+			await ctx.db.insert("achievements", { userId, achieved: newAchievements });
+		}
+	}
+
+	const allEarnedAchievements = [...earnedAchievements, ...newAchievements];
+	const cardDoc = await ctx.db
+		.query("cards")
+		.withIndex("by_userId", (q) => q.eq("userId", userId))
+		.unique();
+	const unlockedColors = new Set(cardDoc?.colors ?? []);
+	const unlockedPatterns = new Set(cardDoc?.patterns ?? []);
+	const unlockedEffects = new Set(cardDoc?.effects ?? []);
+
+	for (const [category, definition] of Object.entries(achievementCategories)) {
+		for (const milestone of definition.milestones) {
+			const earned = allEarnedAchievements.some(
+				(achievement) => achievement.category === category && achievement.name === milestone.name,
+			);
+			if (!earned) continue;
+
+			if ("color" in milestone && milestone.color) unlockedColors.add(milestone.color);
+			if ("pattern" in milestone && milestone.pattern) unlockedPatterns.add(milestone.pattern);
+			if ("effect" in milestone && milestone.effect) unlockedEffects.add(milestone.effect);
+		}
+	}
+
+	const colors = [...unlockedColors];
+	const patterns = [...unlockedPatterns];
+	const effects = [...unlockedEffects];
+
+	if (cardDoc) {
+		if (
+			colors.length !== (cardDoc.colors ?? []).length ||
+			patterns.length !== (cardDoc.patterns ?? []).length ||
+			effects.length !== (cardDoc.effects ?? []).length ||
+			colors.some((color, index) => color !== cardDoc.colors?.[index]) ||
+			patterns.some((pattern, index) => pattern !== cardDoc.patterns?.[index]) ||
+			effects.some((effect, index) => effect !== cardDoc.effects?.[index])
+		) {
+			await ctx.db.patch(cardDoc._id, { colors, patterns, effects });
+		}
+	} else {
+		await ctx.db.insert("cards", {
+			userId,
+			backColor: "bg-blue-600",
+			faceColor: "bg-white",
+			colors,
+			patterns,
+			effects,
+		});
+	}
+
+	return { newAchievements, colors, patterns, effects };
+}
+
+export const syncAchievements = mutation({
+	args: {},
+	handler: async (ctx) => {
+		const userId = await getAuthUserId(ctx);
+		if (!userId) throw new Error("Not authenticated");
+
+		const stats = await ctx.db
+			.query("stats")
+			.withIndex("by_userId", (q) => q.eq("userId", userId))
+			.unique();
+
+		return await syncAchievementsForUser(ctx, userId, stats);
+	},
+});
 
 export const getAchievements = query({
 	args: {

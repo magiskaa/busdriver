@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 
-export const getCards = query({
+export const getCards = mutation({
     args: {
         userId: v.id("users")
     },
@@ -10,6 +10,21 @@ export const getCards = query({
             .query("cards")
             .withIndex("by_userId", (q) => q.eq("userId", args.userId))
             .unique();
+
+        if (!cards) {
+            await ctx.db.insert("cards", {
+                userId: args.userId,
+                backColor: "bg-blue-600",
+                faceColor: "bg-white",
+                colors: [],
+                backPattern: "default",
+                facePattern: "none",
+                patterns: [],
+                backEffect: "none",
+                faceEffect: "none",
+                effects: [],
+            });
+        }
 
         return {
             backColor: cards?.backColor ?? "bg-blue-600",
@@ -30,6 +45,10 @@ export const updateCards = mutation({
         userId: v.id("users"),
         backColor: v.string(),
         faceColor: v.string(),
+        backPattern: v.string(),
+        facePattern: v.string(),
+        backEffect: v.string(),
+        faceEffect: v.string(),
     },
     handler: async (ctx, args) => {
         const cards = await ctx.db
@@ -43,13 +62,24 @@ export const updateCards = mutation({
                 backColor: args.backColor,
                 faceColor: args.faceColor,
                 colors: [],
+                backPattern: args.backPattern,
+                facePattern: args.facePattern,
+                patterns: [],
+                backEffect: args.backEffect,
+                faceEffect: args.faceEffect,
+                effects: [],
             });
             return;
         }
 
         await ctx.db.patch(cards._id, {
+            ...cards,
             backColor: args.backColor,
             faceColor: args.faceColor,
+            backPattern: args.backPattern,
+            facePattern: args.facePattern,
+            backEffect: args.backEffect,
+            faceEffect: args.faceEffect,
         });
     },
 });

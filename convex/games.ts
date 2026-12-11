@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { achievementCategories } from "./achievements";
+import { syncAchievementsForUser } from "./achievements";
 
 function generatePin() {
 	const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ23456789";
@@ -883,71 +883,7 @@ export const finalizeDrive = mutation({
 					});
 				}
 
-				const achievementDoc = await ctx.db
-					.query("achievements")
-					.withIndex("by_userId", (query) => query.eq("userId", playerId))
-					.unique();
-					
-				const earnedAchievements = achievementDoc?.achieved ?? [];
-				const newAchievements: { category: string; name: string; date: string }[] = [];
-
-				for (const [category, definition] of Object.entries(achievementCategories)) {
-					const value = newStats[definition.metric as keyof typeof newStats];
-					for (const milestone of definition.milestones) {
-						const alreadyEarned = earnedAchievements.some(
-							(achievement) => achievement.category === category && achievement.name === milestone.name,
-						);
-						if (value >= milestone.required && !alreadyEarned) {
-							newAchievements.push({ category, name: milestone.name, date: new Date().toISOString() });
-						}
-					}
-				}
-
-				if (newAchievements.length > 0) {
-					if (achievementDoc) {
-						await ctx.db.patch(achievementDoc._id, {
-							achieved: [...earnedAchievements, ...newAchievements],
-						});
-					} else {
-						await ctx.db.insert("achievements", {
-							userId: playerId,
-							achieved: newAchievements,
-						});
-					}
-				}
-
-				const allEarnedAchievements = [...earnedAchievements, ...newAchievements];
-				const unlockedColors = new Set(
-					Object.entries(achievementCategories).flatMap(([category, definition]) =>
-						definition.milestones
-							.filter((milestone) =>
-								milestone.color && allEarnedAchievements.some(
-									(achievement) => achievement.category === category && achievement.name === milestone.name,
-								),
-							)
-							.map((milestone) => milestone.color),
-					),
-				);
-
-				const cardDoc = await ctx.db
-					.query("cards")
-					.withIndex("by_userId", (query) => query.eq("userId", playerId))
-					.unique();
-				
-				const allUnlockedColors = [...new Set([...(cardDoc?.colors ?? []), ...unlockedColors])];
-
-				if (cardDoc) {
-					if (allUnlockedColors.length !== (cardDoc.colors ?? []).length) {
-						await ctx.db.patch(cardDoc._id, { colors: allUnlockedColors });
-					}
-				} else {
-					await ctx.db.insert("cards", {
-						userId: playerId,
-						backColor: "bg-blue-600",
-						faceColor: "bg-white",
-						colors: allUnlockedColors,
-					});
-				}
+				await syncAchievementsForUser(ctx, playerId, newStats);
 			})
 		);
 

@@ -9,6 +9,7 @@ import { api } from "../../../convex/_generated/api";
 import { IoPerson, IoArrowBack, IoWalk, IoPencil } from "react-icons/io5";
 import { GiCardAceSpades } from "react-icons/gi";
 import { CiMenuKebab } from "react-icons/ci";
+import { FunctionReturnType } from "convex/server";
 
 export default function ProfilePage() {
     const router = useRouter();
@@ -23,12 +24,13 @@ export default function ProfilePage() {
     const user = useQuery(api.users.getUser);
     const stats = useQuery(api.stats.getStats, userId ? { userId: userId } : "skip");
     const games = useQuery(api.stats.getGames, userId ? { userId: userId } : "skip");
-    const cards = useQuery(api.cards.getCards, userId ? { userId: userId } : "skip");
     const achievementProgress = useQuery(api.achievements.getAchievements, {});
     
     const updateUser = useMutation(api.users.update);
     const generateUploadUrl = useMutation(api.users.generateUploadUrl);
+    const getCards = useMutation(api.cards.getCards);
     const updateCards = useMutation(api.cards.updateCards);
+    const sync = useMutation(api.achievements.syncAchievements);
 
     const [isMenu, setIsMenu] = useState<boolean>(false);
     
@@ -38,18 +40,48 @@ export default function ProfilePage() {
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     
+    const [cards, setCards] = useState<FunctionReturnType<typeof api.cards.getCards> | undefined>();
     const [isModify, setIsModify] = useState<boolean>(false);
     const [backColor, setBackColor] = useState<string>("bg-blue-600");
     const [faceColor, setFaceColor] = useState<string>("bg-white");
+    const [backPattern, setBackPattern] = useState<string>("default");
+    const [facePattern, setFacePattern] = useState<string>("none");
+    const [backEffect, setBackEffect] = useState<string>("none");
+    const [faceEffect, setFaceEffect] = useState<string>("none");
     const [unlockedColors, setUnlockedColors] = useState<string[]>([]);
+    const [unlockedPatterns, setUnlockedPatterns] = useState<string[]>([]);
+    const [unlockedEffects, setUnlockedEffects] = useState<string[]>([]);
     const cardColors = ["bg-blue-600", "bg-white", ...unlockedColors];
+    const cardPatterns = ["default", "none", ...unlockedPatterns];
+    const cardEffects = ["none", ...unlockedEffects];
     const getCardColorName = (color: string) => {
         if (color === "bg-blue-600") return "Blue";
         if (color === "bg-white") return "White";
 
-        return achievementProgress
+        const achievement = achievementProgress
             ?.flatMap(({ achievements }) => achievements)
-            .find((achievement) => achievement.color === color)?.colorName ?? "";
+            .find((achievement) => "color" in achievement && achievement.color === color);
+
+        return achievement && "colorName" in achievement ? achievement.colorName : "";
+    };
+    const getCardPatternName = (pattern: string) => {
+        if (pattern === "default") return "Default";
+        if (pattern === "none") return "None";
+
+        const achievement = achievementProgress
+            ?.flatMap(({ achievements }) => achievements)
+            .find((achievement) => "pattern" in achievement && achievement.pattern === pattern);
+
+        return achievement && "patternName" in achievement ? achievement.patternName : "";
+    };
+    const getCardEffectName = (effect: string) => {
+        if (effect === "none") return "None";
+
+        const achievement = achievementProgress
+            ?.flatMap(({ achievements }) => achievements)
+            .find((achievement) => "effect" in achievement && achievement.effect === effect);
+
+        return achievement && "effectName" in achievement ? achievement.effectName : "";
     };
 
     const [isShowAchievements, setIsShowAchievements] = useState<boolean>(false);
@@ -63,6 +95,17 @@ export default function ProfilePage() {
         { name: "Diamond", background: "linear-gradient(135deg, #ecfeff 0%, #67e8f9 45%, #0891b2 100%)" },
     ];
 
+    useEffect(() => {
+        setCards(undefined);
+        if (!userId) return;
+
+        let active = true;
+
+        getCards({ userId })
+            .then((result) => { if (active) setCards(result); })
+
+        return () => { active = false; };
+    }, [userId, getCards]);
 
     const handleDone = async () => {
         let imageId = user?.image;
@@ -182,6 +225,12 @@ export default function ProfilePage() {
                                             setBackColor(cards?.backColor ?? "bg-blue-600");
                                             setFaceColor(cards?.faceColor ?? "bg-white");
                                             setUnlockedColors(cards?.colors ?? []);
+                                            setBackPattern(cards?.backPattern ?? "default");
+                                            setFacePattern(cards?.facePattern ?? "none");
+                                            setUnlockedPatterns(cards?.patterns ?? []);
+                                            setBackEffect(cards?.backEffect ?? "none");
+                                            setFaceEffect(cards?.faceEffect ?? "none");
+                                            setUnlockedEffects(cards?.effects ?? []);
                                         }
                                         setIsModify(true);
                                         setIsMenu(false);
@@ -385,6 +434,43 @@ export default function ProfilePage() {
                                         );
                                     })}
                                 </div>
+                                <p className="text-xs text-zinc-400">Patterns</p>
+                                <div className="flex flex-row items-center justify-center flex-wrap gap-2">
+                                    {cardPatterns.map((pattern, idx) => (
+                                        <div
+                                            key={idx}
+                                            onClick={() => setBackPattern(pattern)}
+                                            className={`bg-zinc-700 ${/^[a-z0-9-]+$/.test(pattern) ? `card-pattern-${pattern}` : ""} flex items-center justify-center overflow-hidden rounded-md cursor-pointer transition-all ${
+                                                backPattern === pattern
+                                                    ? "w-[48px] h-[48px] outline outline-2 outline-offset-2 outline-white"
+                                                    : "w-[36px] h-[36px]"
+                                            }`}
+                                        >
+                                            <span className={`text-center text-[7px] font-bold leading-[8px] text-white drop-shadow ${backPattern === pattern ? "text-[10px] leading-[12px]" : ""}`}>
+                                                {getCardPatternName(pattern)}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <p className="text-xs text-zinc-400">Effects</p>
+                                <div className="flex flex-row items-center justify-center flex-wrap gap-2">
+                                    {cardEffects.map((effect, idx) => (
+                                        <div
+                                            key={idx}
+                                            onClick={() => setBackEffect(effect)}
+                                            className={`bg-zinc-700 card-with-effect flex items-center justify-center overflow-hidden rounded-md cursor-pointer transition-all ${
+                                                backEffect === effect
+                                                    ? "w-[48px] h-[48px] outline outline-2 outline-offset-2 outline-white"
+                                                    : "w-[36px] h-[36px]"
+                                            }`}
+                                        >
+                                            {effect !== "none" && /^[a-z0-9-]+$/.test(effect) && <span className={`card-effect card-effect-${effect}`} aria-hidden="true" />}
+                                            <span className={`relative text-center text-[7px] font-bold leading-[8px] text-white drop-shadow ${backEffect === effect ? "text-[10px] leading-[12px]" : ""}`}>
+                                                {getCardEffectName(effect)}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
 
                             <div className="flex flex-col items-center gap-1.5">
@@ -411,13 +497,53 @@ export default function ProfilePage() {
                                         );
                                     })}
                                 </div>
+                                <p className="text-xs text-zinc-400">Patterns</p>
+                                <div className="flex flex-row items-center justify-center flex-wrap gap-2">
+                                    {cardPatterns.filter((pattern) => pattern !== "default").map((pattern, idx) => (
+                                        <div
+                                            key={idx}
+                                            onClick={() => setFacePattern(pattern)}
+                                            className={`bg-zinc-700 ${/^[a-z0-9-]+$/.test(pattern) ? `card-pattern-${pattern}` : ""} flex items-center justify-center overflow-hidden rounded-md cursor-pointer transition-all ${
+                                                facePattern === pattern
+                                                    ? "w-[48px] h-[48px] outline outline-2 outline-offset-2 outline-white"
+                                                    : "w-[36px] h-[36px]"
+                                            }`}
+                                        >
+                                            <span className={`text-center text-[7px] font-bold leading-[8px] text-white drop-shadow ${facePattern === pattern ? "text-[10px] leading-[12px]" : ""}`}>
+                                                {getCardPatternName(pattern)}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <p className="text-xs text-zinc-400">Effects</p>
+                                <div className="flex flex-row items-center justify-center flex-wrap gap-2">
+                                    {cardEffects.map((effect, idx) => (
+                                        <div
+                                            key={idx}
+                                            onClick={() => setFaceEffect(effect)}
+                                            className={`bg-zinc-700 card-with-effect flex items-center justify-center overflow-hidden rounded-md cursor-pointer transition-all ${
+                                                faceEffect === effect
+                                                    ? "w-[48px] h-[48px] outline outline-2 outline-offset-2 outline-white"
+                                                    : "w-[36px] h-[36px]"
+                                            }`}
+                                        >
+                                            {effect !== "none" && /^[a-z0-9-]+$/.test(effect) && <span className={`card-effect card-effect-${effect}`} aria-hidden="true" />}
+                                            <span className={`relative text-center text-[7px] font-bold leading-[8px] text-white drop-shadow ${faceEffect === effect ? "text-[10px] leading-[12px]" : ""}`}>
+                                                {getCardEffectName(effect)}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
                         </div>
 
                         <button
                             onClick={async () => {
                                 if (userId) {
-                                    await updateCards({ userId, backColor, faceColor });
+                                    await updateCards({ userId, backColor, faceColor, backPattern, facePattern, backEffect, faceEffect });
+                                    setCards((current) => current && {
+                                        ...current, backColor, faceColor, backPattern, facePattern, backEffect, faceEffect,
+                                    });
                                 }
                                 setIsModify(false);
                             }}
@@ -432,6 +558,16 @@ export default function ProfilePage() {
                 <div className="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
                     <div className="main-div max-w-md !p-2 relative">
                         <h2 className="text-center pt-2 mb-4">Achievements</h2>
+
+                        <div 
+                            className="absolute right-2 top-2 bg-zinc-600 p-1.5 rounded-xl active:scale-[0.9]"
+                            onClick={async () => {
+                                await sync({});
+                                userId && setCards(await getCards({ userId }));
+                            }}
+                        >
+                            Sync
+                        </div>
 
                         <div className="mb-4 flex flex-wrap justify-center gap-x-3 gap-y-2">
                             {rankMaterials.map(({ name, background }) => (

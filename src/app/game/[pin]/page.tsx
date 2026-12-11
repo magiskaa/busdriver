@@ -11,6 +11,7 @@ import { ToastContainer, toast, Slide } from 'react-toastify';
 import { useGameEmotes } from "@/hooks/useGameEmotes";
 import { BiWinkSmile } from "react-icons/bi";
 import { TbCrownFilled } from "react-icons/tb";
+import { FunctionReturnType } from "convex/server";
 
 
 export default function GamePage({ params }: { params: Promise<{ pin: string }>; }) {
@@ -23,8 +24,8 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
     const game = useQuery(api.games.getGame, gamePin ? { pin: gamePin } : "skip");
     const players = useQuery(api.games.getPlayers, game?.players ? { pin: gamePin, ids: game.players } : "skip");
     const ongoingGame = useQuery(api.games.getOngoing, userId ? { userId: userId } : "skip");
-    const cards = useQuery(api.cards.getCards, userId ? { userId } : "skip");
     
+    const getCards = useMutation(api.cards.getCards);
     const leaveGame = useMutation(api.games.leave);
     const readyUp = useMutation(api.games.ready);
     const startGame = useMutation(api.games.start);
@@ -48,6 +49,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
     const [isEmote, setIsEmote] = useState<boolean>(false);
     const [isProfile, setIsProfile] = useState<boolean>(false);
     const [profileId, setProfileId] = useState<Id<"users"> | undefined>(undefined);
+    const [cards, setCards] = useState<FunctionReturnType<typeof api.cards.getCards> | undefined>();
     const achievementProgress = useQuery(
         api.achievements.getAchievements,
         profileId ? { userId: profileId } : "skip"
@@ -145,6 +147,18 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
         const intervalId = setInterval(() => setNowTs(Date.now()), 500);
         return () => clearInterval(intervalId);
     }, []);
+
+    useEffect(() => {
+        setCards(undefined);
+        if (!userId) return;
+
+        let active = true;
+
+        getCards({ userId })
+            .then((result) => { if (active) setCards(result); })
+
+        return () => { active = false; };
+    }, [userId, getCards]);
 
     useEffect(() => {
         if (playersReadyDrive && 
