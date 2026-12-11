@@ -194,11 +194,6 @@ h2 {
 	sm:w-[48px]
 }
 
-.active-card-count {
-	@apply
-	!bg-blue-700 !shadow-blue-600/20 scale-[1.2]
-}
-
 
 /* ---------------------- ACTIVE & DRIVING ---------------------- */
 /* TOP PLAYERS HANDS */
@@ -598,20 +593,7 @@ h2 {
 
 
 /* ---------------------- ICONS ---------------------- */
-.back-arrow-div {
-	@apply 
-	absolute left-3 top-3 w-[40px] h-[40px] flex items-center justify-center
-	sm:right-8 sm:top-8 sm:w-[50px] sm:h-[50px]
-}
-
-.back-arrow-icon {
-	@apply 
-	text-zinc-100 w-[40px] h-[40px]
-	hover:text-zinc-400  
-	active:scale-[0.9]
-	sm:w-[48px] sm:h-[48px]
-}
-
+/* MENU ICONS */
 .menu-icon {
 	@apply
 	text-zinc-300 w-[28px] h-[28px] absolute top-2 right-0
@@ -635,7 +617,22 @@ h2 {
 .sign-out-icon {
 	@apply
 	text-red-700 w-[24px] h-[24px]
-	sm:!w-[32px] sm:!h-[32px]
+	sm:w-[32px] sm:h-[32px]
+}
+
+/* OTHER ICONS */
+.back-arrow-div {
+	@apply 
+	absolute left-3 top-3 w-[40px] h-[40px] flex items-center justify-center
+	sm:right-8 sm:top-8 sm:w-[50px] sm:h-[50px]
+}
+
+.back-arrow-icon {
+	@apply 
+	text-zinc-100 w-[40px] h-[40px]
+	hover:text-zinc-400  
+	active:scale-[0.9]
+	sm:w-[48px] sm:h-[48px]
 }
 
 .bug-icon {
@@ -666,18 +663,17 @@ h2 {
 	sm:left-0 sm:bottom-7 sm:w-[50px] sm:h-[40px]
 }
 
-.trash-can-icon {
-	@apply
-	text-red-700 !w-[28px] !h-[28px]
-	hover:text-red-600 
-	active:scale-[0.9]  
-	sm:!w-[34px] sm:!h-[34px]
-}
-
 .add-friend-icon {
 	@apply
-	text-green-700 !w-[40px] !h-[40px]
+	text-green-700 w-[36px] h-[36px]
 	hover:text-green-600 
+	active:scale-[0.9]
+}
+
+.kick-player-icon {
+	@apply
+	text-red-700 w-[36px] h-[36px]
+	hover:text-red-600 
 	active:scale-[0.9]
 }
 

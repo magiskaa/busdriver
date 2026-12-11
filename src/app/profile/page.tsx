@@ -10,6 +10,7 @@ import { IoPerson, IoArrowBack, IoWalk, IoPencil } from "react-icons/io5";
 import { GiCardAceSpades } from "react-icons/gi";
 import { CiMenuKebab } from "react-icons/ci";
 import { FunctionReturnType } from "convex/server";
+import { rankMaterials } from "@/lib/rankMaterials";
 
 export default function ProfilePage() {
     const router = useRouter();
@@ -54,6 +55,7 @@ export default function ProfilePage() {
     const cardColors = ["bg-blue-600", "bg-white", ...unlockedColors];
     const cardPatterns = ["default", "none", ...unlockedPatterns];
     const cardEffects = ["none", ...unlockedEffects];
+
     const getCardColorName = (color: string) => {
         if (color === "bg-blue-600") return "Blue";
         if (color === "bg-white") return "White";
@@ -64,6 +66,7 @@ export default function ProfilePage() {
 
         return achievement && "colorName" in achievement ? achievement.colorName : "";
     };
+
     const getCardPatternName = (pattern: string) => {
         if (pattern === "default") return "Default";
         if (pattern === "none") return "None";
@@ -74,6 +77,7 @@ export default function ProfilePage() {
 
         return achievement && "patternName" in achievement ? achievement.patternName : "";
     };
+
     const getCardEffectName = (effect: string) => {
         if (effect === "none") return "None";
 
@@ -85,16 +89,7 @@ export default function ProfilePage() {
     };
 
     const [isShowAchievements, setIsShowAchievements] = useState<boolean>(false);
-    const rankMaterials = [
-        { name: "Wood", background: "linear-gradient(135deg, #d4a373 0%, #8b5a2b 45%, #5c371d 100%)" },
-        { name: "Iron", background: "linear-gradient(135deg, #87939b 0%, #4b5563 48%, #252b32 100%)" },
-        { name: "Bronze", background: "linear-gradient(135deg, #f0b477 0%, #b87333 48%, #75421f 100%)" },
-        { name: "Silver", background: "linear-gradient(135deg, #ffffff 0%, #cbd5e1 45%, #7c8794 100%)" },
-        { name: "Gold", background: "linear-gradient(135deg, #fff1a8 0%, #eab308 48%, #a16207 100%)" },
-        { name: "Platinum", background: "linear-gradient(135deg, #f8fafc 0%, #d5d9de 48%, #929ba5 100%)" },
-        { name: "Diamond", background: "linear-gradient(135deg, #ecfeff 0%, #67e8f9 45%, #0891b2 100%)" },
-    ];
-
+    
     useEffect(() => {
         setCards(undefined);
         if (!userId) return;
@@ -566,7 +561,7 @@ export default function ProfilePage() {
             {isShowAchievements && (
                 <div className="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
                     <div className="main-div max-w-md !p-2 relative">
-                        <h2 className="text-center pt-2 mb-4">Achievements</h2>
+                        <h2 className="text-center pt-2 mb-6">Achievements</h2>
 
                         <div 
                             className="absolute right-2 top-2 bg-zinc-600 p-1.5 rounded-xl active:scale-[0.9]"
@@ -578,36 +573,49 @@ export default function ProfilePage() {
                             Sync
                         </div>
 
-                        <div className="mb-4 flex flex-wrap justify-center gap-x-3 gap-y-2">
+                        <div className="mb-6 flex flex-wrap justify-center gap-x-3 gap-y-2">
                             {rankMaterials.map(({ name, background }) => (
                                 <div 
                                     key={name} 
-                                    className="flex items-center gap-1.5"
+                                    className="flex items-center"
                                 >
-                                    <span
-                                        className="h-4 w-4 rounded border border-white/20 shadow-inner shadow-black/30"
-                                        style={{ background }}
-                                    />
-                                    <span className="text-xs text-zinc-300">{name}</span>
+                                    <div className="flex flex-row items-center gap-1">
+                                        <span
+                                            className="h-6 w-6 rounded border border-white/20 shadow-inner shadow-black/30"
+                                            style={{ background }}
+                                        />
+                                        <span className="text-sm text-zinc-300">{name}</span>
+                                    </div>
                                 </div>
                             ))}
                         </div>
 
-                        <div className="flex max-h-[60vh] flex-col gap-6 overflow-y-auto mb-6">
+                        <div className="flex max-h-[60vh] flex-col gap-8 overflow-y-auto mb-6">
                             {achievementProgress?.map(({ category, label, achievements: categoryAchievements }) => (
                                 <div key={category} className="flex flex-col items-center gap-1">
                                     <h3 className="text-sm font-semibold">{label}</h3>
-                                    <div className="flex flex-row items-center justify-center flex-wrap gap-2">
+                                    <div className="flex flex-row items-center justify-center flex-wrap gap-4">
                                         {categoryAchievements.map((achievement) => {
                                             const material = rankMaterials[achievement.rank - 1];
 
                                             return (
-                                                <div
-                                                    key={achievement.name}
-                                                    className={`w-[60px] h-[60px] flex items-center justify-center rounded-md border border-white/20 font-bold shadow-inner shadow-black/30 ${achievement.earned ? "" : "grayscale opacity-35"}`}
-                                                    style={{ background: material.background }}
-                                                >
-                                                    <p className="text-[10px] text-zinc-900 text-center">{achievement.text}</p>
+                                                <div className="relative">
+                                                    <div
+                                                        key={achievement.name}
+                                                        className={`w-[80px] h-[60px] flex items-center justify-center rounded-md border border-white/20 font-bold text-zinc-900 shadow-inner shadow-black/30 ${achievement.earned ? "" : "grayscale opacity-25"}`}
+                                                        style={{ background: material.background }}
+                                                    >
+                                                        <p className="text-xl text-center">{achievement.required}</p>
+                                                    </div>
+
+                                                    {achievement.earned && 
+                                                        <p 
+                                                            className="absolute w-full text-center text-[9px] opacity-70"
+                                                            style={"color" in achievement ? { color: achievement.color } : undefined}
+                                                        >
+                                                            {"color" in achievement ? achievement.colorName : "pattern" in achievement ? achievement.patternName : "effect" in achievement ? achievement.effectName : ""}
+                                                        </p>
+                                                    }
                                                 </div>
                                             );
                                         })}

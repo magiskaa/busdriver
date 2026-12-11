@@ -247,7 +247,10 @@ export default function Home() {
 
 				<div className="flex flex-col items-center justify-start h-[160px] overflow-y-auto border-t border-zinc-700 mt-1.5 sm:h-[350px]">
 					<p className="main-p !mt-0 !border-0">
-						11.12.2026 - Modified achievement rewards, there are now 18 different card patterns & colors to be unlocked, along with 6 unique card effects, one for each achievement type (you can sync your achievements and get the new rewards by pressing the "sync"-button from the achievement list view in profile). 
+						Good news! There are now 36 different card patterns & colors to be unlocked (18 each), along with 6 unique card effects, one for each achievement type (you can sync your achievements and get the new rewards by pressing the "sync"-button from the achievement list view in profile). 
+					</p>
+					<p className="main-p">
+						11.12.2026 - Modified achievement rewards, updated card modification window, added a preview of card faces to profile, updated achievement colors (replaced wood with stone and made bronze the old wood color), added a burger menu to game lobby.
 					</p>
 					<p className="main-p">
 						10.12.2026 - Added your email under your username in profile, added a crown above the game host. 

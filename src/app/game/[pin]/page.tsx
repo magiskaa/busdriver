@@ -11,7 +11,11 @@ import { ToastContainer, toast, Slide } from 'react-toastify';
 import { useGameEmotes } from "@/hooks/useGameEmotes";
 import { BiWinkSmile } from "react-icons/bi";
 import { TbCrownFilled } from "react-icons/tb";
+import { CiMenuKebab } from "react-icons/ci";
+import { GiHighKick } from "react-icons/gi";
+import { RiMailSendLine } from "react-icons/ri";
 import { FunctionReturnType } from "convex/server";
+import { rankMaterials } from "@/lib/rankMaterials";
 
 
 export default function GamePage({ params }: { params: Promise<{ pin: string }>; }) {
@@ -45,7 +49,9 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
     const resolveDriveRound = useMutation(api.games.resolveDriveRound);
     const finalizeDrive = useMutation(api.games.finalizeDrive);
 
+    const [isMenu, setIsMenu] = useState<boolean>(false);
     const [isSettings, setIsSettings] = useState<boolean>(false);
+    const [isInviting, setIsInviting] = useState<boolean>(false);
     const [isEmote, setIsEmote] = useState<boolean>(false);
     const [isProfile, setIsProfile] = useState<boolean>(false);
     const [profileId, setProfileId] = useState<Id<"users"> | undefined>(undefined);
@@ -80,16 +86,6 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
         "💀",
     ];
 
-    const rankMaterials = [
-        { name: "Wood", background: "linear-gradient(135deg, #d4a373 0%, #8b5a2b 45%, #5c371d 100%)" },
-        { name: "Iron", background: "linear-gradient(135deg, #87939b 0%, #4b5563 48%, #252b32 100%)" },
-        { name: "Bronze", background: "linear-gradient(135deg, #f0b477 0%, #b87333 48%, #75421f 100%)" },
-        { name: "Silver", background: "linear-gradient(135deg, #ffffff 0%, #cbd5e1 45%, #7c8794 100%)" },
-        { name: "Gold", background: "linear-gradient(135deg, #fff1a8 0%, #eab308 48%, #a16207 100%)" },
-        { name: "Platinum", background: "linear-gradient(135deg, #f8fafc 0%, #d5d9de 48%, #929ba5 100%)" },
-        { name: "Diamond", background: "linear-gradient(135deg, #ecfeff 0%, #67e8f9 45%, #0891b2 100%)" },
-    ];
-        
     const rowOfIndex = (idx: number) => {
         if (idx >= 10) return 5;
         if (idx >= 6) return 4;
@@ -211,7 +207,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
 
                 return {
                     userId: player.userId,
-                    rank: getCardRank(tieCards[player.cardPicked ?? 0].replace(/[♠♣♡♢]/g, "")),
+                    rank: getCardRank(tieCards[player.cardPicked ?? 0].replace(/[♠♣♥♦]/g, "")),
                     ratio: lostGames / games * 100,
                 }
             });
@@ -415,9 +411,9 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
             const isExpectedRow = cardRow === expectedRow;
             const canReveal = isLoser && !waitingForReplace && !waitingForFinish && !isRevealed && !rowAlreadyRevealed && isExpectedRow;
             
-            const rank = card?.replace(/[♠♣♡♢]/g, "");
+            const rank = card?.replace(/[♠♣♥♦]/g, "");
             const isPenaltyRank = rank === "J" || rank === "Q" || rank === "K" || rank === "A";
-            const isRed = card?.includes("♡") || card?.includes("♢");
+            const isRed = card?.includes("♥") || card?.includes("♦");
             
             if (!isRevealed) {
                 return (
@@ -440,7 +436,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                     style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
                 >
                     {renderCardEffect(cards?.faceEffect)}
-                    <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600" : "text-black"}`}>
+                    <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600 [-webkit-text-stroke:0.4px_black]" : "text-black [-webkit-text-stroke:0.2px_white]"}`}>
                         {card}
                     </p>
                 </div>
@@ -637,7 +633,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                         if (!game.tie?.tiedPlayers.map(p => p.userId).includes(player._id)) { return null; }
                         const tiedPlayer = game.tie?.tiedPlayers.find(p => p.userId === player._id);
                         const card = tiedPlayer?.cardPicked !== undefined ? game.tie.cards[tiedPlayer.cardPicked] : undefined;
-                        const isRed = card?.toString().includes("♡") || card?.toString().includes("♢");
+                        const isRed = card?.toString().includes("♥") || card?.toString().includes("♦");
                         const revealed = tiedPlayer?.revealed;
                         const isLoser = game.drive.loser === player._id;
 
@@ -650,7 +646,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                         style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
                                     >
                                         {renderCardEffect(cards?.faceEffect)}
-                                        <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600" : "text-black"}`}>
+                                        <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600 [-webkit-text-stroke:0.4px_black]" : "text-black [-webkit-text-stroke:0.2px_white]"}`}>
                                             {card}
                                         </p>
                                     </div>
@@ -705,7 +701,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
             const expected = expectedRow(revealedCards.length)
             const activeRow = expected === 0 ? lastRevealedRow : expected;
             const isActiveRow = activeRow === cardRow || lastRevealedRow === cardRow;
-            const isRed = card?.includes("♡") || card?.includes("♢");
+            const isRed = card?.includes("♥") || card?.includes("♦");
 
             if (!isRevealed) {
                 return (
@@ -728,7 +724,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                     style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
                 >
                     {renderCardEffect(cards?.faceEffect)}
-                    <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600" : "text-black"}`}>
+                    <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600 [-webkit-text-stroke:0.4px_black]" : "text-black [-webkit-text-stroke:0.2px_white]"}`}>
                         {card}
                     </p>
                 </div>
@@ -812,7 +808,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                     )}
                     {isHost &&
                         <div className="back-arrow-div !top-6">
-                            <IoTrash className="trash-can-icon" onClick={() => {
+                            <IoTrash className="text-red-700 w-[36px] h-[36px]" onClick={() => {
                                 discardGame({ pin: gamePin });
                                 router.replace("/");
                             }} />
@@ -841,7 +837,6 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                         <BiWinkSmile className="bug-icon" />
                     </div>
                 </div>
-
 
                 {isEmote && (
                     <div className="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
@@ -911,13 +906,13 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
 
                     <div className="flex flex-row justify-center gap-2.5 overflow-visible w-full pt-2.5">
                         {myHand?.map((card, idx) => {
-                            const isRed = card.includes("♡") || card.includes("♢");
-                            const playerCardRank = card.replace(/[♠♣♡♢]/g, "");
+                            const isRed = card.includes("♥") || card.includes("♦");
+                            const playerCardRank = card.replace(/[♠♣♥♦]/g, "");
                             const isPlayingCard = playingCardIndex === idx;
                             
                             const canPlay = revealedCards.some(idx => {
                                 if (rowOfIndex(idx) !== lastRevealedRow) return false;
-                                return board![idx].replace(/[♠♣♡♢]/g, "") === playerCardRank;
+                                return board![idx].replace(/[♠♣♥♦]/g, "") === playerCardRank;
                             });
 
                             return (
@@ -947,7 +942,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                     style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
                                 >
                                     {renderCardEffect(cards?.faceEffect)}
-                                    <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600" : "text-black"}`}>
+                                    <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600 [-webkit-text-stroke:0.4px_black]" : "text-black [-webkit-text-stroke:0.2px_white]"}`}>
                                         {card}
                                     </p>
                                 </div>
@@ -1094,20 +1089,89 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                     <IoArrowBack className="back-arrow-icon" onClick={() => router.push("/")} />
                 </div>
 
-                {isHost ? (
-                    <div className="settings-div">
-                        <IoMenu className="back-arrow-icon" onClick={() => setIsSettings(true)} />
+                <div className="settings-div">
+                    <CiMenuKebab className="back-arrow-icon" onClick={() => setIsMenu(true)} />
+                </div>
+
+                {isMenu && isHost &&
+                    <div 
+                        className="fixed inset-0 bg-black/20 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+                        onClick={() => setIsMenu(false)}
+                    >
+                        <div className="main-div absolute !bg-zinc-800 top-13 right-6 !w-[220px] !pt-3 !border-white/50 shadow-inner shadow-black/30">
+                            <div
+                                className="flex flex-row items-center justify-between border-b-1 border-zinc-500 pb-1.5 px-0.5"
+                                onClick={() => {
+                                    setIsMenu(false);
+                                    setIsSettings(true);
+                                }}
+                            >
+                                <p className="font-bold text-lg hover:text-zinc-300 active:scale-[0.9]">Settings</p>
+
+                                <IoCog className="edit-icon" />
+                            </div>
+
+                            <div
+                                className="flex flex-row items-center justify-between border-b-1 border-zinc-500 py-1.5 px-0.5"
+                                onClick={() => {
+                                    setIsMenu(false);
+                                    setIsInviting(true);
+                                }}
+                            >
+                                <p className="font-bold text-lg hover:text-zinc-300 active:scale-[0.9]">Invite Friends</p>
+
+                                <RiMailSendLine className="card-icon" />
+                            </div>
+
+                            <div 
+                                className="flex flex-row items-center justify-between pt-1.5 px-0.5"
+                                onClick={() => {
+                                    discardGame({ pin: gamePin });
+                                    router.replace("/");
+                                }}
+                            >
+                                <p className="font-bold text-lg hover:text-zinc-300 active:scale-[0.9]">Delete Game</p>
+
+                                <IoTrash className="sign-out-icon" />
+                            </div>
+                        </div>
                     </div>
-                ) : (
-                    <div className="settings-div">
-                        <IoExitOutline className="back-arrow-icon" onClick={() => {
-                            if (userId) {
-                                leaveGame({ pin: gamePin, player: userId });
-                                router.replace("/");
-                            }
-                        }} />
+                }
+
+                {isMenu && !isHost &&
+                    <div 
+                        className="fixed inset-0 bg-black/20 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+                        onClick={() => setIsMenu(false)}
+                    >
+                        <div className="main-div absolute !bg-zinc-800 top-13 right-6 !w-[220px] !pt-3 !border-white/50 shadow-inner shadow-black/30">
+                            <div
+                                className="flex flex-row items-center justify-between border-b-1 border-zinc-500 pb-1.5 px-0.5"
+                                onClick={() => {
+                                    setIsMenu(false);
+                                    setIsInviting(true);
+                                }}
+                            >
+                                <p className="font-bold text-lg hover:text-zinc-300 active:scale-[0.9]">Invite Friends</p>
+
+                                <RiMailSendLine className="card-icon" />
+                            </div>  
+                            
+                            <div 
+                                className="flex flex-row items-center justify-between pt-1.5 px-0.5"
+                                onClick={() => {
+                                    if (userId) {
+                                        leaveGame({ pin: gamePin, player: userId });
+                                        router.replace("/");
+                                    }
+                                }}
+                            >
+                                <p className="font-bold text-lg hover:text-zinc-300 active:scale-[0.9]">Leave Game</p>
+
+                                <IoExitOutline className="sign-out-icon" />
+                            </div>
+                        </div>
                     </div>
-                )}
+                }
 
                 <div className="main-div">
                     <div className="flex flex-row items-center justify-between">
@@ -1219,6 +1283,23 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                 <p className="player-p !text-xl px-4 !max-w-[300px]">
                                     {profilePlayer?.username || `Player X`}
                                 </p>
+                                {isHost && profileId !== userId && 
+                                    <div className="flex items-center justify-center gap-12">
+                                        {/* <IoPersonAdd 
+                                            className="add-friend-icon" 
+                                            onClick={() => {
+                                                
+                                            }}
+                                        /> */}
+
+                                        <GiHighKick 
+                                            className="kick-player-icon" 
+                                            onClick={() => {
+                                                leaveGame({ pin: gamePin, player: profileId });
+                                            }}
+                                        />
+                                    </div>
+                                }
                             </div>
 
                             <div className="border-t border-zinc-700 py-2.5 mt-3 sm:py-4">
@@ -1265,15 +1346,6 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                 </p>
                             </div>
 
-                            <div className="settings-div sm:!right-3 sm:!top-3">
-                                <IoPersonAdd 
-                                    className="add-friend-icon" 
-                                    onClick={() => {
-                                        
-                                    }}
-                                />
-                            </div>
-
                             <button 
                                 onClick={async () => {
                                     setIsProfile(false);
@@ -1290,34 +1362,42 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                     <div className="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
                         <div className="main-div max-w-md !p-2 relative sm:!p-3">
                             <h2 className="text-center py-1">Game Settings</h2>
-                            <p className="text-blue-500 text-center font-bold mb-3">
+                            <p 
+                                className={`text-center font-bold mb-3 ${getCardColorTextClass(cards?.backColor)}`}
+                                style={cards?.backColor.startsWith("#") ? { color: cards.backColor } : undefined}
+                            >
                                 Card Count
                             </p>
-
-                            <div className="settings-div sm:!right-3 sm:!top-3">
-                                <IoTrash 
-                                    className="trash-can-icon" 
-                                    onClick={() => {
-                                        discardGame({ pin: gamePin });
-                                        router.replace("/");
-                                    }}
-                                />
-                            </div>
                             
-                            <div className="flex flex-row items-center justify-center gap-5 mt-6 mb-8">
-                                <div className={`card-count-div ${cardCount === 1 ? "active-card-count" : ""}`} onClick={() => updateCardCount({ pin: gamePin, cardCount: 1 })}>
+                            <div className="flex flex-row items-center justify-center gap-5 mt-4 mb-8">
+                                <div 
+                                    className={`card-count-div ${cardCount === 1 ? `${getCardColorTextClass(cards?.backColor)}` : ""}`} onClick={() => updateCardCount({ pin: gamePin, cardCount: 1 })}
+                                    style={cardCount === 1 && cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
+                                >
                                     <strong>1</strong>
                                 </div>
-                                <div className={`card-count-div ${cardCount === 2 ? "active-card-count" : ""}`} onClick={() => updateCardCount({ pin: gamePin, cardCount: 2 })}>
+                                <div 
+                                    className={`card-count-div ${cardCount === 2 ? `${getCardColorTextClass(cards?.backColor)}` : ""}`} onClick={() => updateCardCount({ pin: gamePin, cardCount: 2 })}
+                                    style={cardCount === 2 && cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
+                                >
                                     <strong>2</strong>
                                 </div>
-                                <div className={`card-count-div ${cardCount === 3 ? "active-card-count" : ""}`} onClick={() => updateCardCount({ pin: gamePin, cardCount: 3 })}>
+                                <div 
+                                    className={`card-count-div ${cardCount === 3 ? `${getCardColorTextClass(cards?.backColor)}` : ""}`} onClick={() => updateCardCount({ pin: gamePin, cardCount: 3 })}
+                                    style={cardCount === 3 && cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
+                                >
                                     <strong>3</strong>
                                 </div>
-                                <div className={`card-count-div ${cardCount === 4 ? "active-card-count" : ""}`} onClick={() => updateCardCount({ pin: gamePin, cardCount: 4 })}>
+                                <div 
+                                    className={`card-count-div ${cardCount === 4 ? `${getCardColorTextClass(cards?.backColor)}` : ""}`} onClick={() => updateCardCount({ pin: gamePin, cardCount: 4 })}
+                                    style={cardCount === 4 && cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
+                                >
                                     <strong>4</strong>
                                 </div>
-                                <div className={`card-count-div ${cardCount === 5 ? "active-card-count" : ""}`} onClick={() => updateCardCount({ pin: gamePin, cardCount: 5 })}>
+                                <div 
+                                    className={`card-count-div ${cardCount === 5 ? `${getCardColorTextClass(cards?.backColor)}` : ""}`} onClick={() => updateCardCount({ pin: gamePin, cardCount: 5 })}
+                                    style={cardCount === 5 && cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
+                                >
                                     <strong>5</strong>
                                 </div>
                             </div>
