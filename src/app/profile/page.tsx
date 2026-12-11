@@ -175,7 +175,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="main-div flex flex-col">
-                <div className="flex items-center justify-start gap-6 relative">
+                <div className="flex items-center justify-start gap-4 relative">
                     <div className="profile-pic-div-non-absolute relative !w-[80px] !h-[80px] sm:!w-[100px] sm:!h-[100px]">
                         {user?.imageUrl ? (
                             <Image 
@@ -189,9 +189,22 @@ export default function ProfilePage() {
                         )}
                     </div>
                     
-                    <div className="overflow-hidden">
-                        <h2 className="!text-2xl truncate max-w-[200px]">{user?.username || "Username"}</h2>
-                        <h2 className="!text-[12px] !font-normal text-zinc-500">{user?.email || "Email"}</h2>
+                    <div className="flex flex-row items-center gap-4 overflow-hidden">
+                        <div>
+                            <h2 className="!text-2xl truncate max-w-[200px]">{user?.username || "Username"}</h2>
+                            <h2 className="!text-[12px] !font-normal text-zinc-500">{user?.email || "Email"}</h2>
+                        </div>
+
+                        <div className="flex flex-row gap-2">
+                            <div
+                                className={`${cards?.backColor} card-pattern-${cards?.backPattern} rounded-sm w-[24px] h-[38px] border border-white/60 shadow-sm shadow-black/50 sm:w-[15px] sm:h-[24px]`}
+                                style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
+                            ></div>
+                            <div
+                                className={`${cards?.faceColor} card-pattern-${cards?.facePattern} rounded-sm w-[24px] h-[38px] border border-white/60 shadow-sm shadow-black/50 sm:w-[15px] sm:h-[24px]`}
+                                style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
+                            ></div>
+                        </div>
                     </div>
 
                     <CiMenuKebab 
@@ -409,130 +422,126 @@ export default function ProfilePage() {
                             <IoArrowBack className="back-arrow-icon" onClick={() => setIsModify(false)} />
                         </div>
 
-                        <div className="flex flex-col items-center justify-between gap-5 mb-6">
-                            <div className="flex flex-col items-center gap-1.5">
-                                <p className="font-bold">The back</p>
-                                <div className="flex flex-row items-center justify-center flex-wrap gap-2">
-                                    {cardColors.map((color, idx) => {
-                                        const colorName = getCardColorName(color);
-
-                                        return (
+                        <div className="flex flex-col items-center justify-between gap-4 mb-8">
+                            <div className="flex flex-col items-center gap-2">
+                                <p className="font-bold">Back</p>
+                                <div className="grid w-full grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-2">
+                                    <div className="flex flex-row items-center justify-center flex-wrap gap-2">
+                                        {cardColors.map((color, idx) => (
                                             <div
                                                 key={idx}
                                                 onClick={() => setBackColor(color)}
                                                 className={`${color.startsWith("#") ? "" : color} flex items-center justify-center overflow-hidden rounded-md cursor-pointer transition-all ${
                                                     backColor === color
-                                                        ? "w-[48px] h-[48px] outline outline-2 outline-offset-2 outline-white"
+                                                        ? "w-[36px] h-[36px] outline outline-2 outline-offset-2 outline-white"
                                                         : "w-[36px] h-[36px]"
                                                 }`}
                                                 style={color.startsWith("#") ? { backgroundColor: color } : undefined}
                                             >
-                                                <span className={`text-center text-[7px] font-bold leading-[8px] ${color === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"} ${backColor === color ? "text-[10px] leading-[12px]" : ""}`}>
-                                                    {colorName}
+                                                <span className={`text-center text-[7px] font-bold leading-[8px] ${color === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"}`}>
+                                                    {getCardColorName(color)}
                                                 </span>
                                             </div>
-                                        );
-                                    })}
-                                </div>
-                                <p className="text-xs text-zinc-400">Patterns</p>
-                                <div className="flex flex-row items-center justify-center flex-wrap gap-2">
-                                    {cardPatterns.map((pattern, idx) => (
-                                        <div
-                                            key={idx}
-                                            onClick={() => setBackPattern(pattern)}
-                                            className={`bg-zinc-700 ${/^[a-z0-9-]+$/.test(pattern) ? `card-pattern-${pattern}` : ""} flex items-center justify-center overflow-hidden rounded-md cursor-pointer transition-all ${
-                                                backPattern === pattern
-                                                    ? "w-[48px] h-[48px] outline outline-2 outline-offset-2 outline-white"
-                                                    : "w-[36px] h-[36px]"
-                                            }`}
-                                        >
-                                            <span className={`text-center text-[7px] font-bold leading-[8px] text-white drop-shadow ${backPattern === pattern ? "text-[10px] leading-[12px]" : ""}`}>
-                                                {getCardPatternName(pattern)}
-                                            </span>
-                                        </div>
-                                    ))}
-                                </div>
-                                <p className="text-xs text-zinc-400">Effects</p>
-                                <div className="flex flex-row items-center justify-center flex-wrap gap-2">
-                                    {cardEffects.map((effect, idx) => (
-                                        <div
-                                            key={idx}
-                                            onClick={() => setBackEffect(effect)}
-                                            className={`bg-zinc-700 card-with-effect flex items-center justify-center overflow-hidden rounded-md cursor-pointer transition-all ${
-                                                backEffect === effect
-                                                    ? "w-[48px] h-[48px] outline outline-2 outline-offset-2 outline-white"
-                                                    : "w-[36px] h-[36px]"
-                                            }`}
-                                        >
-                                            {effect !== "none" && /^[a-z0-9-]+$/.test(effect) && <span className={`card-effect card-effect-${effect}`} aria-hidden="true" />}
-                                            <span className={`relative text-center text-[7px] font-bold leading-[8px] text-white drop-shadow ${backEffect === effect ? "text-[10px] leading-[12px]" : ""}`}>
-                                                {getCardEffectName(effect)}
-                                            </span>
-                                        </div>
-                                    ))}
+                                        ))}
+                                    </div>
+                                    <div className="flex flex-row items-center justify-center flex-wrap gap-2">
+                                        {cardPatterns.map((pattern, idx) => (
+                                            <div
+                                                key={idx}
+                                                onClick={() => setBackPattern(pattern)}
+                                                className={`${backColor.startsWith("#") ? "" : backColor} ${/^[a-z0-9-]+$/.test(pattern) ? `card-pattern-${pattern}` : ""} flex items-center justify-center overflow-hidden rounded-md cursor-pointer transition-all ${
+                                                    backPattern === pattern
+                                                        ? "w-[36px] h-[36px] outline outline-2 outline-offset-2 outline-white"
+                                                        : "w-[36px] h-[36px]"
+                                                }`}
+                                                style={backColor.startsWith("#") ? { backgroundColor: backColor } : undefined}
+                                            >
+                                                <span className={`text-center text-[7px] font-bold leading-[8px] text-white drop-shadow ${backColor === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"}`}>
+                                                    {getCardPatternName(pattern)}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="flex flex-row items-center justify-center flex-wrap gap-2">
+                                        {cardEffects.map((effect, idx) => (
+                                            <div
+                                                key={idx}
+                                                onClick={() => setBackEffect(effect)}
+                                                className={`${backColor.startsWith("#") ? "" : backColor} card-with-effect flex items-center justify-center overflow-hidden rounded-md cursor-pointer transition-all ${
+                                                    backEffect === effect
+                                                        ? "w-[36px] h-[36px] outline outline-2 outline-offset-2 outline-white"
+                                                        : "w-[36px] h-[36px]"
+                                                }`}
+                                                style={backColor.startsWith("#") ? { backgroundColor: backColor } : undefined}
+                                            >
+                                                {effect !== "none" && /^[a-z0-9-]+$/.test(effect) && <span className={`card-effect card-effect-${effect}`} aria-hidden="true" />}
+                                                <span className={`relative text-center text-[7px] font-bold leading-[8px] text-white drop-shadow ${backColor === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"}`}>
+                                                    {getCardEffectName(effect)}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
                             </div>
 
-                            <div className="flex flex-col items-center gap-1.5">
-                                <p className="font-bold">The face</p>
-                                <div className="flex flex-row items-center justify-center flex-wrap gap-2">
-                                    {cardColors.map((color, idx) => {
-                                        const colorName = getCardColorName(color);
-
-                                        return (
+                            <div className="flex flex-col items-center gap-2">
+                                <p className="font-bold">Face</p>
+                                <div className="grid w-full grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-2">
+                                    <div className="flex flex-row items-center justify-center flex-wrap gap-2">
+                                        {cardColors.map((color, idx) => (
                                             <div
                                                 key={idx}
                                                 onClick={() => setFaceColor(color)}
                                                 className={`${color.startsWith("#") ? "" : color} flex items-center justify-center overflow-hidden rounded-md cursor-pointer transition-all ${
                                                     faceColor === color
-                                                        ? "w-[48px] h-[48px] outline outline-2 outline-offset-2 outline-white"
+                                                        ? "w-[36px] h-[36px] outline outline-2 outline-offset-2 outline-white"
                                                         : "w-[36px] h-[36px]"
                                                 }`}
                                                 style={color.startsWith("#") ? { backgroundColor: color } : undefined}
                                             >
-                                                <span className={`text-center text-[7px] font-bold leading-[8px] ${color === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"} ${faceColor === color ? "text-[10px] leading-[12px]" : ""}`}>
-                                                    {colorName}
+                                                <span className={`text-center text-[7px] font-bold leading-[8px] ${color === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"}`}>
+                                                    {getCardColorName(color)}
                                                 </span>
                                             </div>
-                                        );
-                                    })}
-                                </div>
-                                <p className="text-xs text-zinc-400">Patterns</p>
-                                <div className="flex flex-row items-center justify-center flex-wrap gap-2">
-                                    {cardPatterns.filter((pattern) => pattern !== "default").map((pattern, idx) => (
-                                        <div
-                                            key={idx}
-                                            onClick={() => setFacePattern(pattern)}
-                                            className={`bg-zinc-700 ${/^[a-z0-9-]+$/.test(pattern) ? `card-pattern-${pattern}` : ""} flex items-center justify-center overflow-hidden rounded-md cursor-pointer transition-all ${
-                                                facePattern === pattern
-                                                    ? "w-[48px] h-[48px] outline outline-2 outline-offset-2 outline-white"
-                                                    : "w-[36px] h-[36px]"
-                                            }`}
-                                        >
-                                            <span className={`text-center text-[7px] font-bold leading-[8px] text-white drop-shadow ${facePattern === pattern ? "text-[10px] leading-[12px]" : ""}`}>
-                                                {getCardPatternName(pattern)}
-                                            </span>
-                                        </div>
-                                    ))}
-                                </div>
-                                <p className="text-xs text-zinc-400">Effects</p>
-                                <div className="flex flex-row items-center justify-center flex-wrap gap-2">
-                                    {cardEffects.map((effect, idx) => (
-                                        <div
-                                            key={idx}
-                                            onClick={() => setFaceEffect(effect)}
-                                            className={`bg-zinc-700 card-with-effect flex items-center justify-center overflow-hidden rounded-md cursor-pointer transition-all ${
-                                                faceEffect === effect
-                                                    ? "w-[48px] h-[48px] outline outline-2 outline-offset-2 outline-white"
-                                                    : "w-[36px] h-[36px]"
-                                            }`}
-                                        >
-                                            {effect !== "none" && /^[a-z0-9-]+$/.test(effect) && <span className={`card-effect card-effect-${effect}`} aria-hidden="true" />}
-                                            <span className={`relative text-center text-[7px] font-bold leading-[8px] text-white drop-shadow ${faceEffect === effect ? "text-[10px] leading-[12px]" : ""}`}>
-                                                {getCardEffectName(effect)}
-                                            </span>
-                                        </div>
-                                    ))}
+                                        ))}
+                                    </div>
+                                    <div className="flex flex-row items-center justify-center flex-wrap gap-2">
+                                        {cardPatterns.filter((pattern) => pattern !== "default").map((pattern, idx) => (
+                                            <div
+                                                key={idx}
+                                                onClick={() => setFacePattern(pattern)}
+                                                className={`${faceColor.startsWith("#") ? "" : faceColor} ${/^[a-z0-9-]+$/.test(pattern) ? `card-pattern-${pattern}` : ""} flex items-center justify-center overflow-hidden rounded-md cursor-pointer transition-all ${
+                                                    facePattern === pattern
+                                                        ? "w-[36px] h-[36px] outline outline-2 outline-offset-2 outline-white"
+                                                        : "w-[36px] h-[36px]"
+                                                }`}
+                                                style={faceColor.startsWith("#") ? { backgroundColor: faceColor } : undefined}
+                                            >
+                                                <span className={`text-center text-[7px] font-bold leading-[8px] text-white drop-shadow ${faceColor === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"}`}>
+                                                    {getCardPatternName(pattern)}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="flex flex-row items-center justify-center flex-wrap gap-2">
+                                        {cardEffects.map((effect, idx) => (
+                                            <div
+                                                key={idx}
+                                                onClick={() => setFaceEffect(effect)}
+                                                className={`${faceColor.startsWith("#") ? "" : faceColor} card-with-effect flex items-center justify-center overflow-hidden rounded-md cursor-pointer transition-all ${
+                                                    faceEffect === effect
+                                                        ? "w-[36px] h-[36px] outline outline-2 outline-offset-2 outline-white"
+                                                        : "w-[36px] h-[36px]"
+                                                }`}
+                                                style={faceColor.startsWith("#") ? { backgroundColor: faceColor } : undefined}
+                                            >
+                                                {effect !== "none" && /^[a-z0-9-]+$/.test(effect) && <span className={`card-effect card-effect-${effect}`} aria-hidden="true" />}
+                                                <span className={`relative text-center text-[7px] font-bold leading-[8px] text-white drop-shadow ${faceColor === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"}`}>
+                                                    {getCardEffectName(effect)}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
                             </div>
                         </div>

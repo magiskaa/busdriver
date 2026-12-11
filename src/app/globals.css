@@ -312,7 +312,8 @@ h2 {
 /* Evenly placed dots */
 .card-pattern-dots {
     background-image: radial-gradient(rgb(255 255 255 / 0.2) 1.5px, transparent 1.5px);
-    background-size: 10px 10px;
+    background-position: 6px 6px;
+	background-size: 10px 10px;
 }
 
 /* Vertical stripes */

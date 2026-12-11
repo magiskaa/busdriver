@@ -9,7 +9,7 @@ export const achievementCategories = {
 		label: "Games Played",
 		metric: "games",
 		milestones: [
-			{ name: "gp10", required: 10, text: "10 Games Played", color: "#305cde", colorName: "Royal Blue" },
+			{ name: "gp10", required: 10, text: "10 Games Played", color: "#8fd9fb", colorName: "Baby Blue" },
 			{ name: "gp25", required: 25, text: "25 Games Played", pattern: "stripes", patternName: "Vertical Stripes" },
 			{ name: "gp50", required: 50, text: "50 Games Played", color: "#069494", colorName: "Teal" },
 			{ name: "gp100", required: 100, text: "100 Games Played", pattern: "rings", patternName: "Rings" },
