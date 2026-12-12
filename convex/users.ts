@@ -50,6 +50,19 @@ export const getUsers = query({
     },
 });
 
+export const getUserById = query({
+    args: { 
+        userId: v.id("users"),
+    },
+    handler: async (ctx, args) => {
+        const user = await ctx.db.get(args.userId);
+        if (!user) return null;
+        return {
+            username: user.username,
+            imageUrl: user.image ? await ctx.storage.getUrl(user.image) : null,
+        };
+    },
+});
 
 export const update = mutation({
     args: {

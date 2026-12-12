@@ -4,7 +4,7 @@ import { use, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import { Id } from "../../../../convex/_generated/dataModel";
-import { IoPerson, IoArrowBack, IoCheckmark, IoClose, IoAdd, IoRemove, IoBus, IoCog, IoTrash, IoExitOutline, IoPersonAdd, IoMenu } from "react-icons/io5";
+import { IoPerson, IoArrowBack, IoCheckmark, IoClose, IoAdd, IoRemove, IoBus, IoCog, IoTrash, IoExitOutline, IoPersonAdd, IoMenu, IoTimeOutline, IoCheckmarkCircleOutline } from "react-icons/io5";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { ToastContainer, toast, Slide } from 'react-toastify';
@@ -14,8 +14,11 @@ import { TbCrownFilled } from "react-icons/tb";
 import { CiMenuKebab } from "react-icons/ci";
 import { GiHighKick } from "react-icons/gi";
 import { RiMailSendLine } from "react-icons/ri";
+import { TbMailCheck } from "react-icons/tb";
+import { BsPersonCheckFill, BsPersonPlusFill } from "react-icons/bs";
 import { FunctionReturnType } from "convex/server";
 import { rankMaterials } from "@/lib/rankMaterials";
+import { profile } from "console";
 
 
 export default function GamePage({ params }: { params: Promise<{ pin: string }>; }) {
@@ -28,7 +31,10 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
     const game = useQuery(api.games.getGame, gamePin ? { pin: gamePin } : "skip");
     const players = useQuery(api.games.getPlayers, game?.players ? { pin: gamePin, ids: game.players } : "skip");
     const ongoingGame = useQuery(api.games.getOngoing, userId ? { userId: userId } : "skip");
+    const friendships = useQuery(api.friends.getFriendships);
     
+    const sendRequest = useMutation(api.friends.sendRequest);
+    const acceptRequest = useMutation(api.friends.acceptRequest);
     const getCards = useMutation(api.cards.getCards);
     const leaveGame = useMutation(api.games.leave);
     const readyUp = useMutation(api.games.ready);
@@ -1068,6 +1074,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
 
     if (game?.status === "waiting") {
         const profilePlayer = players?.find(p => p._id === profileId);
+        const profileRelationship = friendships?.find(friendship => friendship.userA === profileId || friendship.userB === profileId);
         const profileImageUrl = profilePlayer?.imageUrl;
         const profileStats = {
             games: profilePlayer?.games,
@@ -1214,7 +1221,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                         </div>
                                     </div>
 
-                                    {isHost && (<TbCrownFilled className="host-crown-icon" />)}
+                                    {player._id === game.host && (<TbCrownFilled className="host-crown-icon" />)}
                                     
                                     <p className="player-p">
                                         {player.username || `Player ${index}`}
@@ -1283,23 +1290,55 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                 <p className="player-p !text-xl px-4 !max-w-[300px]">
                                     {profilePlayer?.username || `Player X`}
                                 </p>
-                                {isHost && profileId !== userId && 
-                                    <div className="flex items-center justify-center gap-12">
-                                        {/* <IoPersonAdd 
-                                            className="add-friend-icon" 
-                                            onClick={() => {
-                                                
-                                            }}
-                                        /> */}
-
+                                {isHost && profileId !== userId ? (
+                                    <div className="flex items-center justify-center gap-4">
                                         <GiHighKick 
                                             className="kick-player-icon" 
                                             onClick={() => {
                                                 leaveGame({ pin: gamePin, player: profileId });
                                             }}
                                         />
+                                        {profileRelationship?.status === "accepted" ? (
+                                            <BsPersonCheckFill className="friends-icon" />
+                                        ) : profileRelationship?.requestedBy === userId ? (
+                                            <IoTimeOutline className="pending-icon" />
+                                        ) : profileRelationship?.requestedBy === profileId ? (
+                                            <TbMailCheck 
+                                                className="pending-icon" 
+                                                onClick={() => {
+                                                    userId && acceptRequest({ userA: userId, userB: profileId });
+                                                }}
+                                            />
+                                        ) : (
+                                            <BsPersonPlusFill 
+                                                className="add-friend-icon" 
+                                                onClick={() => {
+                                                    userId && sendRequest({ userA: userId, userB: profileId });
+                                                }}
+                                            />
+                                        )}
                                     </div>
-                                }
+                                ) : profileId !== userId ? (
+                                    profileRelationship?.status === "accepted" ? (
+                                        <BsPersonCheckFill className="friends-icon" />
+                                    ) : profileRelationship?.requestedBy === userId ? (
+                                        <IoTimeOutline className="pending-icon" />
+                                    ) : profileRelationship?.requestedBy === profileId ? (
+                                        <TbMailCheck 
+                                            className="pending-icon" 
+                                            onClick={() => {
+                                                userId && acceptRequest({ userA: userId, userB: profileId });
+                                            }}
+                                        />
+                                    ) : (
+                                        <BsPersonPlusFill 
+                                            className="add-friend-icon" 
+                                            onClick={() => {
+                                                userId && sendRequest({ userA: userId, userB: profileId });
+                                            }}
+                                        />
+                                    )
+                                ) : (<div></div>)}
                             </div>
 
                             <div className="border-t border-zinc-700 py-2.5 mt-3 sm:py-4">

@@ -20,6 +20,7 @@ export default function Home() {
 	const userId = useQuery(api.users.getUserId);
     const user = useQuery(api.users.getUser);
 	const ongoingGame = useQuery(api.games.getOngoing, userId ? { userId: userId } : "skip");
+	const friends = useQuery(api.friends.getFriends);
 	
 	const createGame = useMutation(api.games.create);
 	const joinGame = useMutation(api.games.join);
@@ -192,7 +193,7 @@ export default function Home() {
 
 				{ongoingGame ? (
 					<div>
-						<p className="main-p !mt-3">
+						<p className="main-p">
 							Join back to a game that is not yet finished.
 						</p>
 						<button
@@ -241,6 +242,36 @@ export default function Home() {
 					Create
 				</button>
 			</div>
+			
+			<div className="main-div">
+				<h2 className="-mt-1">Friends</h2>
+				
+				<div className="flex flex-row items-center justify-start gap-3 overflow-x-scroll p-0.5 pt-2 mt-1.5 border-t border-zinc-700">
+					{friends?.map(friend => (
+						<div key={friend?.userId}>
+							<div className={`profile-pic-div-non-absolute relative ${friend?.online ? "ring-2 ring-green-600" : "ring-2 ring-red-600"}`}>
+								<div>
+									{friend?.imageUrl ? (
+										<Image 
+											src={friend.imageUrl} 
+											alt="Avatar" 
+											fill
+											className="object-cover"
+										/>
+									) : (
+										<IoPerson className="profile-pic-icon" />
+									)}
+
+								</div>
+							</div>
+
+							{/* <p className="player-p !text-xs">
+								{friend?.username || "Username"}
+							</p> */}
+						</div>
+					))}
+				</div>
+			</div>
 
 			<div className="main-div">
 				<h2 className="-mt-1">News and updates</h2>
@@ -250,7 +281,7 @@ export default function Home() {
 						Good news! There are now 36 different card patterns & colors to be unlocked (18 each), along with 6 unique card effects, one for each achievement type (you can sync your achievements and get the new rewards by pressing the "sync"-button from the achievement list view in profile). 
 					</p>
 					<p className="main-p">
-						11.12.2026 - Modified achievement rewards, updated card modification window, added a preview of card faces to profile, updated achievement colors (replaced wood with stone and made bronze the old wood color), added a burger menu to game lobby.
+						11.12.2026 - Modified achievement rewards (unlocked rewards can be seen in the achievement list window), added a preview of card faces to profile, added outlines to card ranks and suites (You're welcome Veeti!), updated card modification window, updated achievement colors (replaced wood with stone and made bronze the old wood color), added a burger menu to game lobby along with a kick button for game host.
 					</p>
 					<p className="main-p">
 						10.12.2026 - Added your email under your username in profile, added a crown above the game host. 

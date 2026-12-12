@@ -663,16 +663,30 @@ h2 {
 	sm:left-0 sm:bottom-7 sm:w-[50px] sm:h-[40px]
 }
 
+.friends-icon {
+	@apply
+	text-green-700 w-[32px] h-[32px]
+	hover:text-green-600 
+	active:scale-[0.9]
+}
+
+.pending-icon {
+	@apply
+	text-orange-400 w-[32px] h-[32px]
+	hover:text-orange-600 
+	active:scale-[0.9]
+}
+
 .add-friend-icon {
 	@apply
-	text-green-700 w-[36px] h-[36px]
-	hover:text-green-600 
+	w-[32px] h-[32px]
+	hover:text-zinc-300 
 	active:scale-[0.9]
 }
 
 .kick-player-icon {
 	@apply
-	text-red-700 w-[36px] h-[36px]
+	text-red-700 w-[32px] h-[32px]
 	hover:text-red-600 
 	active:scale-[0.9]
 }

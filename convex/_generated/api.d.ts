@@ -11,9 +11,11 @@
 import type * as achievements from "../achievements.js";
 import type * as auth from "../auth.js";
 import type * as cards from "../cards.js";
+import type * as friends from "../friends.js";
 import type * as games from "../games.js";
 import type * as http from "../http.js";
 import type * as passwordRequirements from "../passwordRequirements.js";
+import type * as presence from "../presence.js";
 import type * as reports from "../reports.js";
 import type * as resetPassword from "../resetPassword.js";
 import type * as stats from "../stats.js";
@@ -29,9 +31,11 @@ declare const fullApi: ApiFromModules<{
   achievements: typeof achievements;
   auth: typeof auth;
   cards: typeof cards;
+  friends: typeof friends;
   games: typeof games;
   http: typeof http;
   passwordRequirements: typeof passwordRequirements;
+  presence: typeof presence;
   reports: typeof reports;
   resetPassword: typeof resetPassword;
   stats: typeof stats;
@@ -64,4 +68,6 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {};
+export declare const components: {
+  presence: import("@convex-dev/presence/_generated/component.js").ComponentApi<"presence">;
+};

@@ -96,4 +96,13 @@ export default defineSchema({
             date: v.string(),
         }))),
     }).index("by_userId", ["userId"]),
+    friendships: defineTable({
+        userA: v.id("users"),
+        userB: v.id("users"),
+        requestedBy: v.id("users"),
+        status: v.union(v.literal("pending"), v.literal("accepted")),
+        acceptedAt: v.optional(v.number()),
+    }).index("by_pair", ["userA", "userB"])
+      .index("by_userA_status", ["userA", "status"])
+      .index("by_userB_status", ["userB", "status"]),
 });
