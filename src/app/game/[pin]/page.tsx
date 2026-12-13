@@ -1,10 +1,10 @@
 "use client";
 
 import { use, useEffect, useRef, useState } from "react";
-import { useMutation, useQuery } from "convex/react";
+import { useMutation, useQueries, useQuery } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import { Id } from "../../../../convex/_generated/dataModel";
-import { IoPerson, IoArrowBack, IoCheckmark, IoClose, IoAdd, IoRemove, IoBus, IoCog, IoTrash, IoExitOutline, IoPersonAdd, IoMenu, IoTimeOutline, IoCheckmarkCircleOutline } from "react-icons/io5";
+import { IoPerson, IoArrowBack, IoCheckmark, IoClose, IoAdd, IoRemove, IoBus, IoCog, IoTrash, IoExitOutline, IoTimeOutline } from "react-icons/io5";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { ToastContainer, toast, Slide } from 'react-toastify';
@@ -18,7 +18,6 @@ import { TbMailCheck } from "react-icons/tb";
 import { BsPersonCheckFill, BsPersonPlusFill } from "react-icons/bs";
 import { FunctionReturnType } from "convex/server";
 import { rankMaterials } from "@/lib/rankMaterials";
-import { profile } from "console";
 
 
 export default function GamePage({ params }: { params: Promise<{ pin: string }>; }) {
@@ -32,9 +31,12 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
     const players = useQuery(api.games.getPlayers, game?.players ? { pin: gamePin, ids: game.players } : "skip");
     const ongoingGame = useQuery(api.games.getOngoing, userId ? { userId: userId } : "skip");
     const friendships = useQuery(api.friends.getFriendships);
+    const friends = useQuery(api.friends.getFriends);
+    const invites = useQuery(api.invites.getInvitesBySender);
     
     const sendRequest = useMutation(api.friends.sendRequest);
     const acceptRequest = useMutation(api.friends.acceptRequest);
+    const sendInvite = useMutation(api.invites.sendInvite);
     const getCards = useMutation(api.cards.getCards);
     const leaveGame = useMutation(api.games.leave);
     const readyUp = useMutation(api.games.ready);
@@ -184,6 +186,24 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
     }, [game, playersReadyDrive, gamePin, tied, startDrive, userId, updateLoser]);
 
     useEffect(() => {
+        if (game?.status === "active" && mySips?.sipsReceived && mySips?.sipsReceived !== 0) {
+            toast('Drink up!🍺 You got some sips!', {
+                position: "top-right",
+                autoClose: 5000,
+                hideProgressBar: false,
+                closeOnClick: false,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                pauseOnFocusLoss: true,
+                rtl: false,
+                theme: "dark",
+                transition: Slide,
+            });
+        }
+    }, [game?.status, mySips?.sipsReceived]);
+
+    useEffect(() => {
         if (tieBreakersRevealed && 
             game?.status === "tied" &&
             userId &&
@@ -258,24 +278,6 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
             });
         }
     }, [game, gamePin, nowTs, finalizeDrive, userId, players]);
-
-    useEffect(() => {
-        if (game?.status === "active" && mySips?.sipsReceived && mySips?.sipsReceived !== 0) {
-            toast('Drink up!🍺 You got some sips!', {
-                position: "top-right",
-                autoClose: 5000,
-                hideProgressBar: false,
-                closeOnClick: false,
-                pauseOnHover: true,
-                draggable: true,
-                progress: undefined,
-                pauseOnFocusLoss: true,
-                rtl: false,
-                theme: "dark",
-                transition: Slide,
-            });
-        }
-    }, [game?.status, mySips?.sipsReceived]);
 
     useEffect(() => {
         if (game?.status === "finished" && !isHost && ongoingGame) {
@@ -812,6 +814,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                             <span>{game?.drive?.ready?.length ?? 0} / {game.players.length}</span>
                         </button>
                     )}
+                    
                     {isHost &&
                         <div className="back-arrow-div !top-6">
                             <IoTrash className="text-red-700 w-[36px] h-[36px]" onClick={() => {
@@ -820,6 +823,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                             }} />
                         </div>
                     }
+
                     <div className="pyramid-row-div">
                         {[0].map(renderBoardCard)}
                     </div>
@@ -1296,6 +1300,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                             className="kick-player-icon" 
                                             onClick={() => {
                                                 leaveGame({ pin: gamePin, player: profileId });
+                                                setIsProfile(false);
                                             }}
                                         />
                                         {profileRelationship?.status === "accepted" ? (
@@ -1447,6 +1452,70 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                 }}
                             >
                                 Done
+                            </button>
+                        </div>
+                    </div>
+                )}
+                
+                {isInviting && (
+                    <div className="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+                        <div className="main-div max-w-md !p-2 sm:!p-3">
+                            <h2 className="text-center py-1">Invite Friends</h2>
+                            <p 
+                                className={`text-center font-bold mb-3 ${getCardColorTextClass(cards?.backColor)}`}
+                                style={cards?.backColor.startsWith("#") ? { color: cards.backColor } : undefined}
+                            >
+                                nnäytäppä nii
+                            </p>
+                            
+                            <div className="flex flex-col gap-2 max-h-[80vh] overflow-y-auto mb-4">
+                                {friends?.map(friend => {
+                                    if (friend?.userId && players && game.players.includes(friend.userId)) return;
+
+                                    return (
+                                        <div key={friend?.userId} className="player-div !p-2.5">
+                                            <div className="flex items-center gap-3 relative">
+                                                <div className="profile-pic-div-non-absolute relative">
+                                                    {friend?.imageUrl ? (
+                                                        <Image 
+                                                            src={friend.imageUrl} 
+                                                            alt="Avatar" 
+                                                            fill
+                                                            className="object-cover"
+                                                        />
+                                                    ) : (
+                                                        <IoPerson className="profile-pic-icon" />
+                                                    )}
+                                                </div>
+                                                
+                                                <span className="player-p">
+                                                    {friend?.username ?? "Username"}
+                                                </span>
+                                            </div>
+                                            
+                                            <div className="flex items-center gap-3">
+                                                {invites?.find(invite => invite.receiver === friend?.userId) ? (
+                                                    <IoTimeOutline className="pending-icon mr-3" />
+                                                ) : (
+                                                    <RiMailSendLine 
+                                                        className="invite-player-icon mr-3"
+                                                        onClick={() => {
+                                                            friend?.userId && sendInvite({ receiver: friend?.userId, gamePin: gamePin });
+                                                        }} 
+                                                    />
+                                                )}
+                                            </div>
+                                        </div>
+                                    )}
+                                )}
+                            </div>
+                            
+                            <button 
+                                onClick={async () => {
+                                    setIsInviting(false);
+                                }}
+                            >
+                                Close
                             </button>
                         </div>
                     </div>

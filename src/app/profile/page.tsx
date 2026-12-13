@@ -11,6 +11,7 @@ import { GiCardAceSpades } from "react-icons/gi";
 import { CiMenuKebab } from "react-icons/ci";
 import { FunctionReturnType } from "convex/server";
 import { rankMaterials } from "@/lib/rankMaterials";
+import { Slide, toast, ToastContainer } from "react-toastify";
 
 export default function ProfilePage() {
     const router = useRouter();
@@ -26,7 +27,12 @@ export default function ProfilePage() {
     const stats = useQuery(api.stats.getStats, userId ? { userId: userId } : "skip");
     const games = useQuery(api.stats.getGames, userId ? { userId: userId } : "skip");
     const achievementProgress = useQuery(api.achievements.getAchievements, {});
-    
+    const friends = useQuery(api.friends.getFriends);
+    const invites = useQuery(api.invites.getInvites);
+        
+    const acceptInvite = useMutation(api.invites.acceptInvite);
+    const declineInvite = useMutation(api.invites.declineInvite);
+    const joinGame = useMutation(api.games.join);
     const updateUser = useMutation(api.users.update);
     const generateUploadUrl = useMutation(api.users.generateUploadUrl);
     const getCards = useMutation(api.cards.getCards);
@@ -102,6 +108,35 @@ export default function ProfilePage() {
         return () => { active = false; };
     }, [userId, getCards]);
 
+    useEffect(() => {
+        if (userId && invites && invites?.length > 0) {
+            for (const invite of invites) {
+                toast(`📩 You got a game invite from ${friends?.find(friend => friend?.userId === invite.sender)?.username}!`, {
+                    toastId: `invite-${invite._id}`,
+                    position: "top-right",
+                    autoClose: 30000,
+                    hideProgressBar: false,
+                    closeOnClick: false,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    pauseOnFocusLoss: false,
+                    rtl: false,
+                    theme: "dark",
+                    transition: Slide,
+                    onClick: async () => {
+                        await joinGame({ pin: invite.gamePin, player: userId });
+                        await acceptInvite({ inviteId: invite._id });
+                        router.push(`/game/${invite.gamePin}`);
+                    },
+                    onClose: async () => {
+                        await declineInvite({ inviteId: invite._id });
+                    }
+                });
+            }
+        }
+    }, [invites])
+
     const handleDone = async () => {
         let imageId = user?.image;
 
@@ -155,6 +190,13 @@ export default function ProfilePage() {
     
     return (
         <main>
+            <ToastContainer
+                newestOnTop={false}
+                className="!rounded-sm !left-auto !right-8 !w-[calc(100vw-4rem)] sm:!right-0 sm:!w-[320px]"
+                progressClassName="!rounded-xl !bg-green-800"
+                toastClassName="!rounded-sm !bg-green-600 !text-white"
+            />
+
             <header>
                 <h1>Profile</h1>
                 <p className="header-p">

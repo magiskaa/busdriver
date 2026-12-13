@@ -14,6 +14,7 @@ import type * as cards from "../cards.js";
 import type * as friends from "../friends.js";
 import type * as games from "../games.js";
 import type * as http from "../http.js";
+import type * as invites from "../invites.js";
 import type * as passwordRequirements from "../passwordRequirements.js";
 import type * as presence from "../presence.js";
 import type * as reports from "../reports.js";
@@ -34,6 +35,7 @@ declare const fullApi: ApiFromModules<{
   friends: typeof friends;
   games: typeof games;
   http: typeof http;
+  invites: typeof invites;
   passwordRequirements: typeof passwordRequirements;
   presence: typeof presence;
   reports: typeof reports;

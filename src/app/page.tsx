@@ -21,7 +21,10 @@ export default function Home() {
     const user = useQuery(api.users.getUser);
 	const ongoingGame = useQuery(api.games.getOngoing, userId ? { userId: userId } : "skip");
 	const friends = useQuery(api.friends.getFriends);
+	const invites = useQuery(api.invites.getInvites);
 	
+	const acceptInvite = useMutation(api.invites.acceptInvite);
+	const declineInvite = useMutation(api.invites.declineInvite);
 	const createGame = useMutation(api.games.create);
 	const joinGame = useMutation(api.games.join);
     const users = useQuery(api.users.getUsers);
@@ -38,6 +41,42 @@ export default function Home() {
     const [isBugReportList, setIsBugReportList] = useState<boolean>(false);
 	const [isBugReport, setIsBugReport] = useState<boolean>(false);
 	const [text, setText] = useState<string>("");
+
+	useEffect(() => {
+		if (userId && invites && invites?.length > 0) {
+			for (const invite of invites) {
+				toast(`📩 You got a game invite from ${friends?.find(friend => friend?.userId === invite.sender)?.username}!`, {
+					toastId: `invite-${invite._id}`,
+					position: "top-right",
+					autoClose: 30000,
+					hideProgressBar: false,
+					closeOnClick: false,
+					pauseOnHover: true,
+					draggable: true,
+					progress: undefined,
+					pauseOnFocusLoss: false,
+					rtl: false,
+					theme: "dark",
+					transition: Slide,
+					onClick: async () => {
+						setIsJoining(true);
+						try {
+							await joinGame({ pin: invite.gamePin, player: userId });
+							await acceptInvite({ inviteId: invite._id });
+							router.push(`/game/${invite.gamePin}`);
+						} catch {
+							setErrorMessage("Joining the game failed. Try to join by entering the game PIN.");
+						} finally {
+							setIsJoining(false);
+						}
+					},
+					onClose: async () => {
+						await declineInvite({ inviteId: invite._id });
+					}
+				});
+			}
+		}
+	}, [invites])
 
 	if (isLoading) {
 		return (
@@ -246,30 +285,34 @@ export default function Home() {
 			<div className="main-div">
 				<h2 className="-mt-1">Friends</h2>
 				
-				<div className="flex flex-row items-center justify-start gap-3 overflow-x-scroll p-0.5 pt-2 mt-1.5 border-t border-zinc-700">
-					{friends?.map(friend => (
-						<div key={friend?.userId}>
-							<div className={`profile-pic-div-non-absolute relative ${friend?.online ? "ring-2 ring-green-600" : "ring-2 ring-red-600"}`}>
-								<div>
-									{friend?.imageUrl ? (
-										<Image 
-											src={friend.imageUrl} 
-											alt="Avatar" 
-											fill
-											className="object-cover"
-										/>
-									) : (
-										<IoPerson className="profile-pic-icon" />
-									)}
+				<div className="flex flex-row items-center justify-start gap-3 overflow-x-scroll p-0.5 pt-3 mt-1.5 border-t border-zinc-700">
+					{friends && friends?.length > 0 ? (
+						friends?.map(friend => (
+							<div key={friend?.userId}>
+								<div className={`profile-pic-div-non-absolute relative ${friend?.online ? "ring-2 ring-green-600" : "ring-2 ring-red-600"}`}>
+									<div>
+										{friend?.imageUrl ? (
+											<Image 
+												src={friend.imageUrl} 
+												alt="Avatar" 
+												fill
+												className="object-cover"
+											/>
+										) : (
+											<IoPerson className="profile-pic-icon" />
+										)}
 
+									</div>
 								</div>
-							</div>
 
-							{/* <p className="player-p !text-xs">
-								{friend?.username || "Username"}
-							</p> */}
-						</div>
-					))}
+								{/* <p className="player-p !text-xs">
+									{friend?.username || "Username"}
+								</p> */}
+							</div>
+						))
+					) : (
+						<p className="text-zinc-600 text-sm py-3 italic">No friends :(</p>
+					)}
 				</div>
 			</div>
 
@@ -279,6 +322,9 @@ export default function Home() {
 				<div className="flex flex-col items-center justify-start h-[160px] overflow-y-auto border-t border-zinc-700 mt-1.5 sm:h-[350px]">
 					<p className="main-p !mt-0 !border-0">
 						Good news! There are now 36 different card patterns & colors to be unlocked (18 each), along with 6 unique card effects, one for each achievement type (you can sync your achievements and get the new rewards by pressing the "sync"-button from the achievement list view in profile). 
+					</p>
+					<p className="main-p">
+						12.12.2026 - Added friendships (open someones profile while in a game lobby and send them a friend request), added a friends section with an online indicator. (inviting friends coming soon!)
 					</p>
 					<p className="main-p">
 						11.12.2026 - Modified achievement rewards (unlocked rewards can be seen in the achievement list window), added a preview of card faces to profile, added outlines to card ranks and suites (You're welcome Veeti!), updated card modification window, updated achievement colors (replaced wood with stone and made bronze the old wood color), added a burger menu to game lobby along with a kick button for game host.

@@ -105,4 +105,12 @@ export default defineSchema({
     }).index("by_pair", ["userA", "userB"])
       .index("by_userA_status", ["userA", "status"])
       .index("by_userB_status", ["userB", "status"]),
+    invites: defineTable({
+        sender: v.id("users"),
+        receiver: v.id("users"),
+        status: v.union(v.literal("pending"), v.literal("accepted"), v.literal("declined")),
+        gamePin: v.string(),
+    }).index("by_receiver", ["receiver"])
+      .index("by_sender", ["sender"])
+      .index("by_sen_rec_sta", ["sender", "receiver", "status"]),
 });
