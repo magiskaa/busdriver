@@ -73,7 +73,21 @@ export const getRequests = query({
             .withIndex("by_userB_status", (q) => q.eq("userB", userId).eq("status", "pending"))
             .collect();
 
-        return [...asUserA, ...asUserB].filter(req => req.requestedBy !== userId);
+        const requests = [...asUserA, ...asUserB].filter(req => req.requestedBy !== userId);
+
+        return Promise.all(
+            requests.map(async req => {
+                const sender = await ctx.db.get(req.requestedBy);
+
+                return {
+                    ...req,
+                    sender: sender ? {
+                        username: sender.username,
+                        imageUrl: sender.image ? await ctx.storage.getUrl(sender.image) : null,
+                    } : null,
+                };
+            })
+        )
     },
 });
 

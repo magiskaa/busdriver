@@ -234,11 +234,11 @@ export default function ProfilePage() {
 
                         <div className="flex flex-row gap-2">
                             <div
-                                className={`${cards?.backColor} card-pattern-${cards?.backPattern} rounded-sm w-[24px] h-[38px] border border-white/60 shadow-sm shadow-black/50 sm:w-[15px] sm:h-[24px]`}
+                                className={`${cards?.backColor} card-pattern-${cards?.backPattern} rounded-sm w-[22px] h-[34px] border border-white/60 shadow-sm shadow-black/50 sm:w-[15px] sm:h-[24px]`}
                                 style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
                             ></div>
                             <div
-                                className={`${cards?.faceColor} card-pattern-${cards?.facePattern} rounded-sm w-[24px] h-[38px] border border-white/60 shadow-sm shadow-black/50 sm:w-[15px] sm:h-[24px]`}
+                                className={`${cards?.faceColor} card-pattern-${cards?.facePattern} rounded-sm w-[22px] h-[34px] border border-white/60 shadow-sm shadow-black/50 sm:w-[15px] sm:h-[24px]`}
                                 style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
                             ></div>
                         </div>
@@ -317,7 +317,7 @@ export default function ProfilePage() {
                     </div>
 
                     <div className="flex flex-row items-start justify-between gap-2">
-                        {achievementProgress?.map(({ category, label, best }) => {
+                        {achievementProgress?.filter(({ category }) => category !== "oneOfEverything").map(({ category, label, best }) => {
                             const material = best ? rankMaterials[best.rank - 1] : null;
 
                             return (
@@ -641,13 +641,15 @@ export default function ProfilePage() {
                                             const material = rankMaterials[achievement.rank - 1];
 
                                             return (
-                                                <div className="relative">
+                                                <div key={achievement.name} className="relative">
                                                     <div
                                                         key={achievement.name}
                                                         className={`w-[80px] h-[60px] flex items-center justify-center rounded-md border border-white/20 font-bold text-zinc-900 shadow-inner shadow-black/30 ${achievement.earned ? "" : "grayscale opacity-25"}`}
                                                         style={{ background: material.background }}
                                                     >
-                                                        <p className="text-xl text-center">{achievement.required}</p>
+                                                        <p className={`text-xl text-center ${category === "oneOfEverything" ? "!text-xs" : ""}`}>
+                                                            {category === "oneOfEverything" ? achievement.text : achievement.required}
+                                                        </p>
                                                     </div>
 
                                                     {achievement.earned && 

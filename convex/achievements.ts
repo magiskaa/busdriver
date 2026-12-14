@@ -12,23 +12,23 @@ export const achievementCategories = {
 			{ name: "gp10", required: 10, text: "10 Games Played", color: "#8fd9fb", colorName: "Baby Blue" },
 			{ name: "gp25", required: 25, text: "25 Games Played", pattern: "stripes", patternName: "Vertical Stripes" },
 			{ name: "gp50", required: 50, text: "50 Games Played", color: "#069494", colorName: "Teal" },
-			{ name: "gp100", required: 100, text: "100 Games Played", pattern: "rings", patternName: "Rings" },
-			{ name: "gp200", required: 200, text: "200 Games Played", color: "#4682b4", colorName: "Steel Blue" },
-			{ name: "gp500", required: 500, text: "500 Games Played", pattern: "constellation", patternName: "Constellation" },
-			{ name: "gp1000", required: 1000, text: "1000 Games Played", effect: "holographic", effectName: "Holographic Shimmer" },
+			{ name: "gp100", required: 100, text: "100 Games Played", effect: "deal", effectName: "Dealing Cards" },
+			{ name: "gp200", required: 200, text: "200 Games Played", color: "#272757", colorName: "Midnight Blue" },
+			{ name: "gp500", required: 500, text: "500 Games Played", pattern: "ripples", patternName: "Concentric ripples" },
+			{ name: "gp1000", required: 1000, text: "1000 Games Played", effect: "confetti", effectName: "Confetti" },
 		],
 	},
 	gamesLost: {
 		label: "Games Lost",
 		metric: "lostGames",
 		milestones: [
-			{ name: "gl1", required: 1, text: "First Loss", pattern: "pinstripe", patternName: "Horizontal Lines" },
-			{ name: "gl5", required: 5, text: "5 Games Lost", color: "#7209b7", colorName: "Purple" },
-			{ name: "gl10", required: 10, text: "10 Games Lost", color: "#9c51b6", colorName: "Purple Plum" },
-			{ name: "gl25", required: 25, text: "25 Games Lost", pattern: "checkers", patternName: "Checkerboard" },
-			{ name: "gl50", required: 50, text: "50 Games Lost", pattern: "scales", patternName: "Overlapping Scales" },
+			{ name: "gl1", required: 1, text: "First Loss", color: "#7209b7", colorName: "Purple" },
+			{ name: "gl5", required: 5, text: "5 Games Lost", color: "#9c51b6", colorName: "Purple Plum" },
+			{ name: "gl10", required: 10, text: "10 Games Lost", pattern: "zigzag", patternName: "Zigzag" },
+			{ name: "gl25", required: 25, text: "25 Games Lost", effect: "glass", effectName: "Fractured Glass" },
+			{ name: "gl50", required: 50, text: "50 Games Lost", pattern: "constellation", patternName: "Constellation" },
 			{ name: "gl100", required: 100, text: "100 Games Lost", color: "#ed80e9", colorName: "Orchid" },
-			{ name: "gl250", required: 250, text: "250 Games Lost", effect: "fractured", effectName: "Fractured Glass" },
+			{ name: "gl250", required: 250, text: "250 Games Lost", effect: "bubbles", effectName: "Bubbles" },
 		],
 	},
 	losingStreak: {
@@ -37,37 +37,37 @@ export const achievementCategories = {
 		milestones: [
 			{ name: "ls2", required: 2, text: "2 Game Losing Streak", color: "#950606", colorName: "Dark Red" },
 			{ name: "ls3", required: 3, text: "3 Game Losing Streak", color: "#b22222", colorName: "Crimson" },
-			{ name: "ls4", required: 4, text: "4 Game Losing Streak", pattern: "deco", patternName: "Art Deco Fans" },
-			{ name: "ls5", required: 5, text: "5 Game Losing Streak", pattern: "brick", patternName: "Brickwork" },
-			{ name: "ls6", required: 6, text: "6 Game Losing Streak", color: "#ff46a2", colorName: "Hot Pink" },
-			{ name: "ls7", required: 7, text: "7 Game Losing Streak", pattern: "ripples", patternName: "Concetric Ripples" },
-			{ name: "ls8", required: 8, text: "8 Game Losing Streak", effect: "flames", effectName: "Flickering Flames" },
+			{ name: "ls4", required: 4, text: "4 Game Losing Streak", color: "#ff46a2", colorName: "Hot Pink" },
+			{ name: "ls5", required: 5, text: "5 Game Losing Streak", effect: "flames", effectName: "Flickering Flames" },
+			{ name: "ls6", required: 6, text: "6 Game Losing Streak", pattern: "scales", patternName: "Ocerlapping scales" },
+			{ name: "ls7", required: 7, text: "7 Game Losing Streak", pattern: "brick", patternName: "Brickwork" },
+			{ name: "ls8", required: 8, text: "8 Game Losing Streak", effect: "rain", effectName: "Rain" },
 		],
 	},
 	sipsGiven: {
 		label: "Sips Given",
 		metric: "sipsGiven",
 		milestones: [
-			{ name: "sg100", required: 100, text: "100 Sips Given", pattern: "grid", patternName: "Square Grid" },
+			{ name: "sg100", required: 100, text: "100 Sips Given", color: "#ffef00", colorName: "Canary Yellow" },
 			{ name: "sg250", required: 250, text: "250 Sips Given", pattern: "diamonds", patternName: "Diamond Grid" },
-			{ name: "sg1000", required: 1000, text: "1000 Sips Given", color: "#ffef00", colorName: "Canary Yellow" },
-			{ name: "sg2500", required: 2500, text: "2500 Sips Given", pattern: "confetti", patternName: "Confetti" },
+			{ name: "sg1000", required: 1000, text: "1000 Sips Given", pattern: "checkers", patternName: "Checkerboard" },
+			{ name: "sg2500", required: 2500, text: "2500 Sips Given", effect: "pass", effectName: "Passing Drinks" },
 			{ name: "sg10000", required: 10000, text: "10000 Sips Given", pattern: "circuit", patternName: "Circuit Board" },
 			{ name: "sg25000", required: 25000, text: "25000 Sips Given", color: "#efbf04", colorName: "Gold" },
-			{ name: "sg50000", required: 50000, text: "50000 Sips Given", effect: "droplets", effectName: "Beer Droplets" },
+			{ name: "sg50000", required: 50000, text: "50000 Sips Given", effect: "hearts", effectName: "Hearts" },
 		],
 	},
 	sipsReceived: {
 		label: "Sips Received",
 		metric: "sipsReceived",
 		milestones: [
-			{ name: "sr100", required: 100, text: "100 Sips Received", pattern: "diagonal", patternName: "Diagonal Lines" },
+			{ name: "sr100", required: 100, text: "100 Sips Received", color: "#ffd3ac", colorName: "Peach" },
 			{ name: "sr250", required: 250, text: "250 Sips Received", pattern: "dots", patternName: "Dots" },
 			{ name: "sr1000", required: 1000, text: "1000 Sips Received", color: "#f4a261", colorName: "Sandy Orange" },
-			{ name: "sr2500", required: 2500, text: "2500 Sips Received", pattern: "zigzag", patternName: "Zigzag" },
-			{ name: "sr10000", required: 10000, text: "10000 Sips Received", color: "#ffd3ac", colorName: "Peach" },
+			{ name: "sr2500", required: 2500, text: "2500 Sips Received", effect: "droplets", effectName: "Beer Droplets" },
+			{ name: "sr10000", required: 10000, text: "10000 Sips Received", color: "#c68346", colorName: "Copper" },
 			{ name: "sr25000", required: 25000, text: "25000 Sips Received", pattern: "woven", patternName: "Woven Bands" },
-			{ name: "sr50000", required: 50000, text: "50000 Sips Received", effect: "bubbles", effectName: "Rising Bubbles" },
+			{ name: "sr50000", required: 50000, text: "50000 Sips Received", effect: "hypnosis", effectName: "Hypnosis" },
 		],
 	},
 	drivingRecord: {
@@ -77,10 +77,23 @@ export const achievementCategories = {
 			{ name: "dr20", required: 20, text: "20 Driving Record", color: "#588157", colorName: "Forest Green" },
 			{ name: "dr40", required: 40, text: "40 Driving Record", color: "#00a6a6", colorName: "Turquoise" },
 			{ name: "dr60", required: 60, text: "60 Driving Record", pattern: "racing", patternName: "Racing Stripes" },
-			{ name: "dr70", required: 70, text: "70 Driving Record", color: "#8ac926", colorName: "Lime" },
-			{ name: "dr80", required: 80, text: "80 Driving Record", color: "#06d6a0", colorName: "Mint" },
-			{ name: "dr90", required: 90, text: "90 Driving Record", color: "#00674f", colorName: "Emerald" },
-			{ name: "dr100", required: 100, text: "100 Driving Record", effect: "tracks", effectName: "Tire Tracks" },
+			{ name: "dr70", required: 70, text: "70 Driving Record", effect: "tracks", effectName: "Tire Tracks" },
+			{ name: "dr80", required: 80, text: "80 Driving Record", color: "#8ac926", colorName: "Lime" },
+			{ name: "dr90", required: 90, text: "90 Driving Record", color: "#06d6a0", colorName: "Mint" },
+			{ name: "dr100", required: 100, text: "100 Driving Record", effect: "sparkle", effectName: "Sparkle" },
+		],
+	},
+	oneOfEverything: {
+		label: "One of Everything",
+		metric: "oneOfEverything",
+		milestones: [
+			{ name: "ooe1", required: 1, text: "Every Stone Achievement", effect: "holographic-stone", effectName: "Holographic Stone" },
+			{ name: "ooe2", required: 2, text: "Every Iron Achievement", effect: "holographic-iron", effectName: "Holographic Iron" },
+			{ name: "ooe3", required: 3, text: "Every Bronze Achievement", effect: "holographic-bronze", effectName: "Holographic Bronze" },
+			{ name: "ooe4", required: 4, text: "Every Silver Achievement", effect: "holographic-silver", effectName: "Holographic Silver" },
+			{ name: "ooe5", required: 5, text: "Every Gold Achievement", effect: "holographic-gold", effectName: "Holographic Gold" },
+			{ name: "ooe6", required: 6, text: "Every Platinum Achievement", effect: "holographic-platinum", effectName: "Holographic Platinum" },
+			{ name: "ooe7", required: 7, text: "Every Diamond Achievement", effect: "holographic-diamond", effectName: "Holographic Diamond" },
 		],
 	},
 } as const;
@@ -102,15 +115,47 @@ export async function syncAchievementsForUser(
 	const earnedAchievements = achievementDoc?.achieved ?? [];
 	const newAchievements: { category: string; name: string; date: string }[] = [];
 
-	for (const [category, definition] of Object.entries(achievementCategories)) {
+	const { oneOfEverything, ...regularCategories } = achievementCategories;
+	const earnedKeys = new Set(
+		earnedAchievements.map(({ category, name }) => `${category}:${name}`),
+	);
+
+	for (const [category, definition] of Object.entries(regularCategories)) {
 		const value = stats?.[definition.metric] ?? 0;
+
 		for (const milestone of definition.milestones) {
-			const alreadyEarned = earnedAchievements.some(
-				(achievement) => achievement.category === category && achievement.name === milestone.name,
-			);
-			if (value >= milestone.required && !alreadyEarned) {
-				newAchievements.push({ category, name: milestone.name, date: new Date().toISOString() });
+			const key = `${category}:${milestone.name}`;
+
+			if (value >= milestone.required && !earnedKeys.has(key)) {
+				newAchievements.push({
+					category,
+					name: milestone.name,
+					date: new Date().toISOString(),
+				});
+				earnedKeys.add(key);
 			}
+		}
+	}
+
+	for (const milestone of oneOfEverything.milestones) {
+		const key = `oneOfEverything:${milestone.name}`;
+		const rankIndex = milestone.required - 1;
+
+		const hasEveryAchievement = Object.entries(regularCategories).every(
+			([category, definition]) => {
+				const requiredMilestone = definition.milestones[rankIndex];
+				return requiredMilestone !== undefined &&
+					earnedKeys.has(`${category}:${requiredMilestone.name}`);
+			},
+		);
+
+		if (hasEveryAchievement && !earnedKeys.has(key)) {
+			newAchievements.push({
+				category: "oneOfEverything",
+				name: milestone.name,
+				date: new Date().toISOString(),
+			});
+			earnedKeys.add(key);
 		}
 	}
 

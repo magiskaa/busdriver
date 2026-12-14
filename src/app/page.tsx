@@ -8,6 +8,8 @@ import { api } from "../../convex/_generated/api";
 import { IoPerson, IoBug, IoArrowBack, IoSend, IoThumbsUpSharp, IoThumbsDownSharp, IoCheckboxOutline, IoCheckbox } from "react-icons/io5";
 import Image from "next/image";
 import { ToastContainer, toast, Slide } from 'react-toastify';
+import { BsPersonPlusFill } from "react-icons/bs";
+import { TbMailCheck } from "react-icons/tb";
 
 export default function Home() {
 	const router = useRouter();
@@ -20,9 +22,11 @@ export default function Home() {
 	const userId = useQuery(api.users.getUserId);
     const user = useQuery(api.users.getUser);
 	const ongoingGame = useQuery(api.games.getOngoing, userId ? { userId: userId } : "skip");
+	const friendRequests = useQuery(api.friends.getRequests);
 	const friends = useQuery(api.friends.getFriends);
 	const invites = useQuery(api.invites.getInvites);
-	
+	 
+	const acceptRequest = useMutation(api.friends.acceptRequest);
 	const acceptInvite = useMutation(api.invites.acceptInvite);
 	const declineInvite = useMutation(api.invites.declineInvite);
 	const createGame = useMutation(api.games.create);
@@ -37,6 +41,7 @@ export default function Home() {
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
 	
 	const [pin, setPin] = useState<string>("");
+	const [isFriends, setIsFriends] = useState<boolean>(false);
 	const [isJoining, setIsJoining] = useState<boolean>(false);
     const [isBugReportList, setIsBugReportList] = useState<boolean>(false);
 	const [isBugReport, setIsBugReport] = useState<boolean>(false);
@@ -227,131 +232,209 @@ export default function Home() {
 
 			{errorMessage && <p className="error-p">{errorMessage ?? "Error occurred. Please try again."}</p>}
 
-			<div className="main-div">
-				<h2 className="-mt-1">Play</h2>
+			<div className="flex flex-col w-full gap-4 sm:gap-8 overflow-y-scroll">
+				<div className="main-div">
+					<h2 className="-mt-1">Play</h2>
 
-				{ongoingGame ? (
-					<div>
-						<p className="main-p">
-							Join back to a game that is not yet finished.
+					{ongoingGame ? (
+						<div>
+							<p className="main-p">
+								Join back to a game that is not yet finished.
+							</p>
+							<button
+								className="mt-2 sm:mt-4 sm:py-2"
+								disabled={!ongoingGame}
+								onClick={handleOngoing}
+								>
+								{ongoingGame ? "Join" : "No ongoing game"}
+							</button>
+						</div>
+					) : (
+						<div>
+							<p className="main-p">
+								Join a game by entering it&apos;s 4 character PIN code.
+							</p>
+							<form className="mt-2 flex flex-col sm:mt-2" onSubmit={handleJoining}>
+								<div className="grid grid-cols-2 gap-x-3">
+									<input
+										className="uppercase"
+										name="text"
+										placeholder="PIN"
+										value={pin}
+										onChange={(event) => setPin(event.target.value.toUpperCase())}
+										disabled={isJoining}
+									/>
+
+									<button
+										type="submit"
+										disabled={isJoining || ongoingGame ? true : false || pin.length !== 4}
+									>
+										{isJoining ? "Joining..." : "Join"}
+									</button>
+								</div>
+							</form>
+						</div>
+					)}
+					
+					<p className="main-p !mt-3">
+						Create a new game and share the generated PIN code to your friends.
+					</p>
+					<button
+						className="mt-2 sm:!mt-2"
+						disabled={ongoingGame ? true : false}
+						onClick={handleCreating}
+					>
+						Create
+					</button>
+				</div>
+				
+				<div className="main-div">
+					<div className="flex flex-row items-center justify-between relative">
+						<h2 className="-mt-1">Friends</h2>
+						<BsPersonPlusFill 
+							className="add-friend-icon !w-[24px] !h-[24px]" 
+							onClick={() => {
+								setIsFriends(true);
+							}}
+						/>
+						<div className="sipcounter !right-4 !px-1.5 !py-0 !pr-1.5">
+							{friendRequests && friendRequests?.length > 0 ? (
+								<p className="text-center m-auto">{friendRequests?.length}</p>
+							) : (
+								<div></div>
+							)}
+						</div>
+					</div>
+					<div className="flex flex-row items-center justify-start gap-3 overflow-x-scroll p-0.5 pt-3 mt-1.5 border-t border-zinc-700">
+						{friends && friends?.length > 0 ? (
+							friends?.map(friend => (
+								<div key={friend?.userId}>
+									<div className={`profile-pic-div-non-absolute relative ${friend?.online ? "ring-2 ring-green-600" : "ring-2 ring-red-600"}`}>
+										<div>
+											{friend?.imageUrl ? (
+												<Image 
+													src={friend.imageUrl} 
+													alt="Avatar" 
+													fill
+													className="object-cover"
+												/>
+											) : (
+												<IoPerson className="profile-pic-icon" />
+											)}
+
+										</div>
+									</div>
+
+									{/* <p className="player-p !text-xs">
+										{friend?.username || "Username"}
+									</p> */}
+								</div>
+							))
+						) : (
+							<p className="text-zinc-600 text-sm py-3 italic">No friends :(</p>
+						)}
+					</div>
+				</div>
+
+				<div className="main-div mb-16">
+					<h2 className="-mt-1">News and updates</h2>
+
+					<div className="flex flex-col items-center justify-start h-[320px] overflow-y-auto border-t border-zinc-700 mt-1.5 sm:h-[350px]">
+						<p className="main-p !mt-0 !border-0">
+							Good news! There are now 49 different card patterns, colors and effects to be unlocked, one for each achievement (18 colors, 12 patterns, 12 effects + 7 effects from "One of Everything"-achievements). You can sync your achievements and get the new rewards by pressing the "sync"-button from the achievement list view in profile.
 						</p>
+						<p className="main-p">
+							14.12.2026 - Added a "One of Everything" achievement, updated achievement rewards.
+						</p>
+						<p className="main-p">
+							13.12.2026 - Added game invites (invitation will be a toast notification that can be accepted by pressing on it), added an invitation option to game menu, added a friend request window to home screen.
+						</p>
+						<p className="main-p">
+							12.12.2026 - Added friendships (open someones profile while in a game lobby and send them a friend request), added a friends section with an online indicator. (inviting friends coming soon!)
+						</p>
+						<p className="main-p">
+							11.12.2026 - Modified achievement rewards (unlocked rewards can be seen in the achievement list window), added a preview of card faces to profile, added outlines to card ranks and suites (You're welcome Veeti!), updated card modification window, updated achievement colors (replaced wood with stone and made bronze the old wood color), added a burger menu to game lobby along with a kick button for game host.
+						</p>
+						<p className="main-p">
+							10.12.2026 - Added your email under your username in profile, added a crown above the game host. 
+						</p>
+						<p className="main-p">
+							2.10.2026 - Added achievements and driving record to profile when inspecting it, added animations to card revealing and playing, added card colors to tied and driving phases, made the emotes bigger, fixed the toast notification, changed some texts and buttons to card back color. 
+						</p>
+						<p className="main-p">
+							30.9.2026 - Added achievements and rewards, added driving record stat, modified home screen and profile screen, optimized database calls, added card color customization (accessible from profile).
+						</p>
+						<p className="main-p">
+							29.9.2026 - Added a password reset form into the sign in page, added a bug report list for everyone to see along with a voting system and a &quot;fixed&quot; checkmark for every report, added &quot;News and updates&quot;, modified profile page and home page. 
+						</p>
+						<p className="main-p">
+							28.9.2026 - Added the ability to inspect anyones profile and their stats in game lobby.
+						</p>
+						<p className="main-p">
+							25.9.2026 - Added emotes to driving, added a check to prevent players accessing games they are not a part of (Thank you Veeti!).
+						</p>
+						<p className="main-p">
+							22.9.2026 - Added received sips to sip distribution screen, added emotes and updated in-game player cards, updated toast notification when receiving sips.
+						</p>
+					</div>
+				</div>
+			</div>
+
+			{isFriends && (
+				<div className="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+					<div className="main-div max-w-lg !p-2 relative">
+						<h2 className="text-center pt-2 mb-4">Friend Requests</h2>
+
+						<div className="back-arrow-div !m-0 !absolute top-4 left-4">
+							<IoArrowBack className="back-arrow-icon" onClick={() => setIsFriends(false)} />
+						</div>
+						
+						<div className="flex flex-col gap-2 max-h-[80vh] overflow-y-auto mb-4">
+							{friendRequests && friendRequests?.length > 0 ? (
+								friendRequests?.map(req => (
+									<div key={req._id} className="player-div !p-2.5">
+										<div className="flex items-center gap-3 relative">
+											<div className="profile-pic-div-non-absolute relative">
+												{req.sender?.imageUrl ? (
+													<Image 
+														src={req.sender.imageUrl} 
+														alt="Avatar" 
+														fill
+														className="object-cover"
+													/>
+												) : (
+													<IoPerson className="profile-pic-icon" />
+												)}
+											</div>
+											
+											<span className="player-p">
+												{req.sender?.username ?? "Username"}
+											</span>
+										</div>
+										
+										<div className="flex items-center gap-3">
+											<TbMailCheck 
+												className="pending-icon" 
+												onClick={() => {
+													userId && acceptRequest({ userA: userId, userB: req.requestedBy });
+												}}
+											/>
+										</div>
+									</div>
+								))
+							) : (
+								<p className="text-zinc-600 text-sm text-center py-5 italic">There are no friend requests for you at the moment :(</p>
+							)}
+						</div>
+
 						<button
-							className="mt-2 sm:mt-4 sm:py-2"
-							disabled={!ongoingGame}
-							onClick={handleOngoing}
-							>
-							{ongoingGame ? "Join" : "No ongoing game"}
+							onClick={() => setIsFriends(false)}
+						>
+							Close
 						</button>
 					</div>
-				) : (
-					<div>
-						<p className="main-p">
-							Join a game by entering it&apos;s 4 character PIN code.
-						</p>
-						<form className="mt-2 flex flex-col sm:mt-2" onSubmit={handleJoining}>
-							<div className="grid grid-cols-2 gap-x-3">
-								<input
-									className="uppercase"
-									name="text"
-									placeholder="PIN"
-									value={pin}
-									onChange={(event) => setPin(event.target.value.toUpperCase())}
-									disabled={isJoining}
-								/>
-
-								<button
-									type="submit"
-									disabled={isJoining || ongoingGame ? true : false || pin.length !== 4}
-								>
-									{isJoining ? "Joining..." : "Join"}
-								</button>
-							</div>
-						</form>
-					</div>
-				)}
-				
-				<p className="main-p !mt-3">
-					Create a new game and share the generated PIN code to your friends.
-				</p>
-				<button
-					className="mt-2 sm:!mt-2"
-					disabled={ongoingGame ? true : false}
-					onClick={handleCreating}
-				>
-					Create
-				</button>
-			</div>
-			
-			<div className="main-div">
-				<h2 className="-mt-1">Friends</h2>
-				
-				<div className="flex flex-row items-center justify-start gap-3 overflow-x-scroll p-0.5 pt-3 mt-1.5 border-t border-zinc-700">
-					{friends && friends?.length > 0 ? (
-						friends?.map(friend => (
-							<div key={friend?.userId}>
-								<div className={`profile-pic-div-non-absolute relative ${friend?.online ? "ring-2 ring-green-600" : "ring-2 ring-red-600"}`}>
-									<div>
-										{friend?.imageUrl ? (
-											<Image 
-												src={friend.imageUrl} 
-												alt="Avatar" 
-												fill
-												className="object-cover"
-											/>
-										) : (
-											<IoPerson className="profile-pic-icon" />
-										)}
-
-									</div>
-								</div>
-
-								{/* <p className="player-p !text-xs">
-									{friend?.username || "Username"}
-								</p> */}
-							</div>
-						))
-					) : (
-						<p className="text-zinc-600 text-sm py-3 italic">No friends :(</p>
-					)}
 				</div>
-			</div>
-
-			<div className="main-div">
-				<h2 className="-mt-1">News and updates</h2>
-
-				<div className="flex flex-col items-center justify-start h-[160px] overflow-y-auto border-t border-zinc-700 mt-1.5 sm:h-[350px]">
-					<p className="main-p !mt-0 !border-0">
-						Good news! There are now 36 different card patterns & colors to be unlocked (18 each), along with 6 unique card effects, one for each achievement type (you can sync your achievements and get the new rewards by pressing the "sync"-button from the achievement list view in profile). 
-					</p>
-					<p className="main-p">
-						12.12.2026 - Added friendships (open someones profile while in a game lobby and send them a friend request), added a friends section with an online indicator. (inviting friends coming soon!)
-					</p>
-					<p className="main-p">
-						11.12.2026 - Modified achievement rewards (unlocked rewards can be seen in the achievement list window), added a preview of card faces to profile, added outlines to card ranks and suites (You're welcome Veeti!), updated card modification window, updated achievement colors (replaced wood with stone and made bronze the old wood color), added a burger menu to game lobby along with a kick button for game host.
-					</p>
-					<p className="main-p">
-						10.12.2026 - Added your email under your username in profile, added a crown above the game host. 
-					</p>
-					<p className="main-p">
-						2.10.2026 - Added achievements and driving record to profile when inspecting it, added animations to card revealing and playing, added card colors to tied and driving phases, made the emotes bigger, fixed the toast notification, changed some texts and buttons to card back color. 
-					</p>
-					<p className="main-p">
-						30.9.2026 - Added achievements and rewards, added driving record stat, modified home screen and profile screen, optimized database calls, added card color customization (accessible from profile).
-					</p>
-					<p className="main-p">
-						29.9.2026 - Added a password reset form into the sign in page, added a bug report list for everyone to see along with a voting system and a &quot;fixed&quot; checkmark for every report, added &quot;News and updates&quot;, modified profile page and home page. 
-					</p>
-					<p className="main-p">
-						28.9.2026 - Added the ability to inspect anyones profile and their stats in game lobby.
-					</p>
-					<p className="main-p">
-						25.9.2026 - Added emotes to driving, added a check to prevent players accessing games they are not a part of (Thank you Veeti!).
-					</p>
-					<p className="main-p">
-						22.9.2026 - Added received sips to sip distribution screen, added emotes and updated in-game player cards, updated toast notification when receiving sips.
-					</p>
-				</div>
-			</div>
+			)}
 
 			{isBugReportList && (
 				<div className="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">

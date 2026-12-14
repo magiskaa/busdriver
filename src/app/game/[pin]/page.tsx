@@ -444,7 +444,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                     style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
                 >
                     {renderCardEffect(cards?.faceEffect)}
-                    <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600 [-webkit-text-stroke:0.4px_black]" : "text-black [-webkit-text-stroke:0.2px_white]"}`}>
+                    <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600 [-webkit-text-stroke:0.6px_black]" : "text-black [-webkit-text-stroke:0.4px_white]"}`}>
                         {card}
                     </p>
                 </div>
@@ -654,7 +654,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                         style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
                                     >
                                         {renderCardEffect(cards?.faceEffect)}
-                                        <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600 [-webkit-text-stroke:0.4px_black]" : "text-black [-webkit-text-stroke:0.2px_white]"}`}>
+                                        <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600 [-webkit-text-stroke:0.6px_black]" : "text-black [-webkit-text-stroke:0.4px_white]"}`}>
                                             {card}
                                         </p>
                                     </div>
@@ -719,7 +719,8 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                         className={`card card-with-effect ${getCardColorClass(cards?.backColor)} ${getCardPatternClass(cards?.backPattern)} ${isActiveRow ? "card-active" : "card-inactive"}`}
                         style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
                     >
-                        {renderCardEffect(cards?.backEffect)}
+                        <span className={`card-effect card-effect-pass`} aria-hidden="true" />
+                        {/* {renderCardEffect(cards?.backEffect)} */}
                         {renderDefaultBackPattern()}
                     </div>
                 );
@@ -732,7 +733,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                     style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
                 >
                     {renderCardEffect(cards?.faceEffect)}
-                    <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600 [-webkit-text-stroke:0.4px_black]" : "text-black [-webkit-text-stroke:0.2px_white]"}`}>
+                    <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600 [-webkit-text-stroke:0.6px_black]" : "text-black [-webkit-text-stroke:0.4px_white]"}`}>
                         {card}
                     </p>
                 </div>
@@ -952,7 +953,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                     style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
                                 >
                                     {renderCardEffect(cards?.faceEffect)}
-                                    <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600 [-webkit-text-stroke:0.4px_black]" : "text-black [-webkit-text-stroke:0.2px_white]"}`}>
+                                    <p className={`card-revealed-p relative z-10 ${isRed ? "text-red-600 [-webkit-text-stroke:0.6px_black]" : "text-black [-webkit-text-stroke:0.4px_white]"}`}>
                                         {card}
                                     </p>
                                 </div>
@@ -1348,7 +1349,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
 
                             <div className="border-t border-zinc-700 py-2.5 mt-3 sm:py-4">
                                 <div className="flex flex-row items-start justify-between gap-2">
-                                    {achievementProgress?.map(({ category, label, best }) => {
+                                    {achievementProgress?.filter(({ category }) => category !== "oneOfEverything").map(({ category, label, best }) => {
                                         const material = best ? rankMaterials[best.rank - 1] : null;
 
                                         return (
