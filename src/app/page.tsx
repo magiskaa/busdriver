@@ -6,10 +6,10 @@ import { useConvexAuth } from "@convex-dev/auth/react";
 import { SubmitEvent, useEffect, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
-import { IoPerson, IoBug, IoArrowBack, IoSend, IoThumbsUpSharp, IoThumbsDownSharp, IoCheckboxOutline, IoCheckbox } from "react-icons/io5";
+import { IoPerson, IoBug, IoArrowBack, IoSend, IoThumbsUpSharp, IoThumbsDownSharp, IoCheckboxOutline, IoCheckbox, IoSearchSharp, IoTimeOutline } from "react-icons/io5";
 import Image from "next/image";
 import { ToastContainer, toast, Slide } from 'react-toastify';
-import { BsPersonPlusFill } from "react-icons/bs";
+import { BsPersonCheckFill, BsPersonPlusFill } from "react-icons/bs";
 import { TbMailCheck } from "react-icons/tb";
 import { rankMaterials } from "@/lib/rankMaterials";
 
@@ -25,9 +25,11 @@ export default function Home() {
     const user = useQuery(api.users.getUser);
 	const ongoingGame = useQuery(api.games.getOngoing, userId ? { userId: userId } : "skip");
 	const friendRequests = useQuery(api.friends.getRequests);
+	const friendships = useQuery(api.friends.getFriendships);
 	const friends = useQuery(api.friends.getFriends);
 	const invites = useQuery(api.invites.getInvites);
-	 
+	
+	const sendRequest = useMutation(api.friends.sendRequest);
 	const acceptRequest = useMutation(api.friends.acceptRequest);
 	const acceptInvite = useMutation(api.invites.acceptInvite);
 	const declineInvite = useMutation(api.invites.declineInvite);
@@ -51,6 +53,11 @@ export default function Home() {
     const [isBugReportList, setIsBugReportList] = useState<boolean>(false);
 	const [isBugReport, setIsBugReport] = useState<boolean>(false);
 	const [text, setText] = useState<string>("");
+	
+	const [isSearch, setIsSearch] = useState<boolean>(false);
+	const [searchText, setSearchText] = useState("");
+	const username = searchText.trim();
+	const searchResults = useQuery(api.users.searchUser, isSearch && username ? { username } : "skip");
 
 	const profilePlayer = friends?.find(friend => friend?.userId === profileId);
 	const profileImageUrl = profilePlayer?.imageUrl;
@@ -321,7 +328,7 @@ export default function Home() {
 							)}
 						</div>
 					</div>
-					<div className="flex flex-row items-center justify-start gap-3 overflow-x-scroll p-0.5 pt-3 mt-1.5 border-t border-zinc-700">
+					<div className="flex flex-row items-center justify-start gap-5 overflow-x-scroll p-0.5 pt-3 mt-1.5 border-t border-zinc-700">
 						{friends && friends?.length > 0 ? (
 							friends?.map(friend => (
 								<div key={friend?.userId}>
@@ -361,12 +368,12 @@ export default function Home() {
 				<div className="main-div mb-16">
 					<h2 className="-mt-1">News and updates</h2>
 
-					<div className="flex flex-col items-center justify-start h-[320px] overflow-y-auto border-t border-zinc-700 mt-1.5 sm:h-[350px]">
+					<div className="flex flex-col items-center justify-start h-[360px] overflow-y-auto border-t border-zinc-700 mt-1.5 sm:h-[350px]">
 						<p className="main-p !mt-0 !border-0">
 							Good news! There are now 49 different card patterns, colors and effects to be unlocked, one for each achievement (18 colors, 12 patterns, 12 effects + 7 effects from "One of Everything"-achievements). You can sync your achievements and get the new rewards by pressing the "sync"-button from the achievement list view in profile.
 						</p>
 						<p className="main-p">
-							14.12.2026 - Added a "One of Everything" achievement, updated achievement rewards, added friend profile window.
+							14.12.2026 - Added a "One of Everything" achievement, updated achievement rewards, added friend profile window, added user search to friend request window.
 						</p>
 						<p className="main-p">
 							13.12.2026 - Added game invites (invitation will be a toast notification that can be accepted by pressing on it), added an invitation option to game menu, added a friend request window to home screen.
@@ -407,8 +414,11 @@ export default function Home() {
 					<div className="main-div max-w-lg !p-2 relative">
 						<h2 className="text-center pt-2 mb-4">Friend Requests</h2>
 
-						<div className="back-arrow-div !m-0 !absolute top-4 left-4">
-							<IoArrowBack className="back-arrow-icon" onClick={() => setIsFriends(false)} />
+						<div className="settings-div">
+							<IoSearchSharp 
+								className="bug-icon" 
+								onClick={() => setIsSearch(true)}
+							/>
 						</div>
 						
 						<div className="flex flex-col gap-2 max-h-[80vh] overflow-y-auto mb-4">
@@ -451,6 +461,86 @@ export default function Home() {
 
 						<button
 							onClick={() => setIsFriends(false)}
+						>
+							Close
+						</button>
+					</div>
+				</div>
+			)}
+
+			{isSearch && (
+				<div className="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+					<div className="main-div max-w-lg !p-2 relative">
+						<h2 className="text-center pt-2 mb-4">Search Users</h2>
+
+						<input
+							type="text"
+							placeholder="Username"
+							className="mb-4 w-[200px] block mx-auto"
+							value={searchText}
+							onChange={(event) => setSearchText(event.target.value)}
+						/>
+
+						<div>
+							{!username ? (
+								<p className="text-zinc-600 text-sm text-center py-5 italic mb-4">Enter a username</p>
+							) : searchResults === undefined ? (
+								<p className="text-zinc-600 text-sm text-center py-5 italic mb-4">Searching...</p>
+							) : searchResults?.length === 0 ? (
+								<p className="text-zinc-600 text-sm text-center py-5 italic mb-4">There are no users with that name</p>
+							) : (
+								<div className="flex flex-col gap-2 max-h-[80vh] overflow-y-auto mb-4">
+									{searchResults?.map(result => (
+										<div key={result.userId} className="player-div !p-2.5">
+											<div className="flex items-center gap-3 relative">
+												<div className="profile-pic-div-non-absolute relative">
+													{result?.imageUrl ? (
+														<Image 
+															src={result.imageUrl} 
+															alt="Avatar" 
+															fill
+															className="object-cover"
+														/>
+													) : (
+														<IoPerson className="profile-pic-icon" />
+													)}
+												</div>
+												
+												<span className="player-p !max-w-[200px]">
+													{result?.username ?? "Username"}
+												</span>
+											</div>
+											
+											{friends?.find(friend => friend?.userId === result.userId) ? (
+												<BsPersonCheckFill className="friends-icon" />
+											) : friendRequests?.find(request => request.requestedBy === result.userId) ? (
+												<TbMailCheck 
+													className="pending-icon" 
+													onClick={() => {
+														userId && acceptRequest({ userA: userId, userB: result.userId });
+													}}
+												/>
+											) : friendships?.some((friendship) => 
+													friendship.status === "pending" && 
+													friendship.requestedBy === userId && 
+													(friendship.userA === result.userId || friendship.userB === result.userId)) ? (
+												<IoTimeOutline className="pending-icon" />
+											) : (
+												<BsPersonPlusFill 
+													className="add-friend-icon" 
+													onClick={() => {
+														userId && sendRequest({ userA: userId, userB: result.userId });
+													}}
+												/>
+											)}
+										</div>
+									))}
+								</div>
+							)}
+						</div>
+
+						<button
+							onClick={() => setIsSearch(false)}
 						>
 							Close
 						</button>
@@ -541,10 +631,10 @@ export default function Home() {
 						<h2 className="text-center pt-2 mb-4">Bug Reports <br/> & Suggestions</h2>
 
 						<div 
-							className="w-[50px] h-[50px] flex items-center justify-center absolute right-3 top-3 bg-zinc-800/70 rounded-full active:scale-[0.95]"
+							className="settings-div"
 							onClick={() => setIsBugReport(true)}
 						>
-							<IoSend className="bug-icon !w-[28px] !h-[28px]" />
+							<IoSend className="bug-icon" />
 						</div>
 						
 						<div className="flex flex-col items-center justify-start h-[70vh] overflow-y-auto border-t border-zinc-700 pt-0.5 mt-2.5">

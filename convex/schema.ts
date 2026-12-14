@@ -9,7 +9,8 @@ export default defineSchema({
         username: v.optional(v.string()),
         image: v.optional(v.string()),
     }).index("by_username", ["username"])
-      .index("by_email", ["email"]),
+      .index("by_email", ["email"])
+      .searchIndex("search_username", { searchField: "username" }),
     stats: defineTable({
         userId: v.id("users"),
         games: v.number(),

@@ -11,7 +11,7 @@ export const getUserId = query({
 export const getUser = query({
     handler: async (ctx) => {
         const userId = await getAuthUserId(ctx);
-        if (userId === null) { return null; }
+        if (userId === null) return null;
         const user = await ctx.db.get(userId);
         if (!user) return null;
         return {
@@ -61,6 +61,31 @@ export const getUserById = query({
             username: user.username,
             imageUrl: user.image ? await ctx.storage.getUrl(user.image) : null,
         };
+    },
+});
+
+export const searchUser = query({
+    args: { 
+        username: v.string(),
+    },
+    handler: async (ctx, args) => {
+        const userId = await getAuthUserId(ctx);
+        if (userId === null) { return null; }
+
+        const users = await ctx.db
+            .query("users")
+            .withSearchIndex("search_username", (q) => q.search("username", args.username))
+            .take(20);
+
+        return Promise.all( 
+            users.filter(user => user._id !== userId).map(async (user) => {
+                return {
+                    userId: user._id,
+                    username: user.username,
+                    imageUrl: user.image ? await ctx.storage.getUrl(user.image) : null,
+                };
+            })
+        );
     },
 });
 

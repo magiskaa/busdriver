@@ -59,7 +59,7 @@ export default function ProfilePage() {
     const [unlockedPatterns, setUnlockedPatterns] = useState<string[]>([]);
     const [unlockedEffects, setUnlockedEffects] = useState<string[]>([]);
     const cardColors = ["bg-blue-600", "bg-white", ...unlockedColors];
-    const cardPatterns = ["default", "none", ...unlockedPatterns];
+    const cardPatterns = ["none", "default", ...unlockedPatterns];
     const cardEffects = ["none", ...unlockedEffects];
 
     const getCardColorName = (color: string) => {
@@ -462,7 +462,7 @@ export default function ProfilePage() {
                         <div className="flex flex-col items-center justify-between gap-4 mb-8">
                             <div className="flex flex-col items-center gap-2">
                                 <p className="font-bold">Back</p>
-                                <div className="grid w-full grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-2">
+                                <div className="grid w-full grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,2fr)] items-center gap-2">
                                     <div className="flex flex-row items-center justify-center flex-wrap gap-2">
                                         {cardColors.map((color, idx) => (
                                             <div
@@ -486,14 +486,19 @@ export default function ProfilePage() {
                                             <div
                                                 key={idx}
                                                 onClick={() => setBackPattern(pattern)}
-                                                className={`${backColor.startsWith("#") ? "" : backColor} ${/^[a-z0-9-]+$/.test(pattern) ? `card-pattern-${pattern}` : ""} flex items-center justify-center overflow-hidden rounded-md cursor-pointer transition-all ${
+                                                className={`${backColor.startsWith("#") ? "" : backColor} ${/^[a-z0-9-]+$/.test(pattern) ? `card-pattern-${pattern}` : ""} relative flex items-center justify-center overflow-hidden rounded-md cursor-pointer transition-all ${
                                                     backPattern === pattern
                                                         ? "w-[36px] h-[36px] outline outline-2 outline-offset-2 outline-white"
                                                         : "w-[36px] h-[36px]"
                                                 }`}
                                                 style={backColor.startsWith("#") ? { backgroundColor: backColor } : undefined}
                                             >
-                                                <span className={`text-center text-[7px] font-bold leading-[8px] text-white drop-shadow ${backColor === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"}`}>
+                                                {pattern === "default" && (
+                                                    <span aria-hidden="true" className={`absolute flex h-[28px] w-[20px] items-center justify-center rounded-sm border text-[12px] font-black leading-none border-white/40 text-white/30`}>
+                                                        ?
+                                                    </span>
+                                                )}
+                                                <span className={`relative text-center text-[7px] font-bold leading-[8px] [overflow-wrap:anywhere] ${backColor === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"}`}>
                                                     {getCardPatternName(pattern)}
                                                 </span>
                                             </div>
@@ -512,7 +517,7 @@ export default function ProfilePage() {
                                                 style={backColor.startsWith("#") ? { backgroundColor: backColor } : undefined}
                                             >
                                                 {effect !== "none" && /^[a-z0-9-]+$/.test(effect) && <span className={`card-effect card-effect-${effect}`} aria-hidden="true" />}
-                                                <span className={`relative text-center text-[7px] font-bold leading-[8px] text-white drop-shadow ${backColor === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"}`}>
+                                                <span className={`relative text-center text-[7px] font-bold leading-[8px] [overflow-wrap:anywhere] ${backColor === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"}`}>
                                                     {getCardEffectName(effect)}
                                                 </span>
                                             </div>
@@ -523,7 +528,7 @@ export default function ProfilePage() {
 
                             <div className="flex flex-col items-center gap-2">
                                 <p className="font-bold">Face</p>
-                                <div className="grid w-full grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-2">
+                                <div className="grid w-full grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,2fr)] items-center gap-2">
                                     <div className="flex flex-row items-center justify-center flex-wrap gap-2">
                                         {cardColors.map((color, idx) => (
                                             <div
@@ -536,7 +541,7 @@ export default function ProfilePage() {
                                                 }`}
                                                 style={color.startsWith("#") ? { backgroundColor: color } : undefined}
                                             >
-                                                <span className={`text-center text-[7px] font-bold leading-[8px] ${color === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"}`}>
+                                                <span className={`text-center text-[7px] font-bold leading-[8px] min-w-0 w-full px-0.5 ${color === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"}`}>
                                                     {getCardColorName(color)}
                                                 </span>
                                             </div>
@@ -554,7 +559,7 @@ export default function ProfilePage() {
                                                 }`}
                                                 style={faceColor.startsWith("#") ? { backgroundColor: faceColor } : undefined}
                                             >
-                                                <span className={`text-center text-[7px] font-bold leading-[8px] text-white drop-shadow ${faceColor === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"}`}>
+                                                <span className={`text-center text-[7px] font-bold leading-[8px] [overflow-wrap:anywhere] ${faceColor === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"}`}>
                                                     {getCardPatternName(pattern)}
                                                 </span>
                                             </div>
@@ -573,7 +578,7 @@ export default function ProfilePage() {
                                                 style={faceColor.startsWith("#") ? { backgroundColor: faceColor } : undefined}
                                             >
                                                 {effect !== "none" && /^[a-z0-9-]+$/.test(effect) && <span className={`card-effect card-effect-${effect}`} aria-hidden="true" />}
-                                                <span className={`relative text-center text-[7px] font-bold leading-[8px] text-white drop-shadow ${faceColor === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"}`}>
+                                                <span className={`relative text-center text-[7px] font-bold leading-[8px] [overflow-wrap:anywhere] ${faceColor === "bg-white" ? "text-zinc-900" : "text-white drop-shadow"}`}>
                                                     {getCardEffectName(effect)}
                                                 </span>
                                             </div>

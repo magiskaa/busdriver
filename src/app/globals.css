@@ -483,7 +483,7 @@ h2 {
   100% { transform: translate(0, 0) rotate(10deg); opacity: 0; }
 }
 
-/* 4. Games Lost: Fractured Glass */
+/* 4. Games Lost: Broken Glass */
 .card-effect-glass {
   background: conic-gradient(
     from 15deg at 48% 42%,
@@ -509,7 +509,7 @@ h2 {
   100% { clip-path: circle(150% at 48% 42%); opacity: 0; }
 }
 
-/* 4. Losing Streak: Flickering Flames */
+/* 4. Losing Streak: Flames */
 .card-effect-flames {
   background: linear-gradient(to top, rgb(255 60 0 / 0.3), transparent 50%);
 }
@@ -692,13 +692,30 @@ h2 {
 
 
 /* One of Everything: Holographic */
-.card-effect-holographic-stone,
-.card-effect-holographic-iron,
-.card-effect-holographic-bronze,
-.card-effect-holographic-silver,
-.card-effect-holographic-gold,
-.card-effect-holographic-platinum,
-.card-effect-holographic-diamond {
+:is(
+  .card-effect-holographic-stone,
+  .card-effect-holographic-iron,
+  .card-effect-holographic-bronze,
+  .card-effect-holographic-silver,
+  .card-effect-holographic-gold,
+  .card-effect-holographic-platinum,
+  .card-effect-holographic-diamond
+) {
+  background-color: var(--holographic-tint);
+}
+
+:is(
+  .card-effect-holographic-stone,
+  .card-effect-holographic-iron,
+  .card-effect-holographic-bronze,
+  .card-effect-holographic-silver,
+  .card-effect-holographic-gold,
+  .card-effect-holographic-platinum,
+  .card-effect-holographic-diamond
+)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: linear-gradient(
     115deg,
     transparent 25%,
@@ -710,36 +727,43 @@ h2 {
 }
 
 .card-effect-holographic-stone {
+  --holographic-tint: rgb(120 137 133 / 0.7);
   --holographic-highlight: rgb(173 200 190 / 0.75);
   --holographic-color: rgb(105 145 130 / 0.85);
 }
 
 .card-effect-holographic-iron {
+  --holographic-tint: rgb(75 85 99 / 0.7);
   --holographic-highlight: rgb(160 180 200 / 0.75);
   --holographic-color: rgb(75 100 130 / 0.85);
 }
 
 .card-effect-holographic-bronze {
+  --holographic-tint: rgb(139 90 43 / 0.7);
   --holographic-highlight: rgb(235 165 105 / 0.75);
   --holographic-color: rgb(190 100 40 / 0.85);
 }
 
 .card-effect-holographic-silver {
+  --holographic-tint: rgb(203 213 225 / 0.7);
   --holographic-highlight: rgb(255 255 255 / 0.75);
   --holographic-color: rgb(203 213 225 / 0.85);
 }
 
 .card-effect-holographic-gold {
+  --holographic-tint: rgb(234 179 8 / 0.7);
   --holographic-highlight: rgb(255 235 120 / 0.75);
   --holographic-color: rgb(245 180 0 / 0.85);
 }
 
 .card-effect-holographic-platinum {
+  --holographic-tint: rgb(165 135 209 / 0.7);
   --holographic-highlight: rgb(220 180 255 / 0.75);
   --holographic-color: rgb(155 95 220 / 0.85);
 }
 
 .card-effect-holographic-diamond {
+  --holographic-tint: rgb(103 232 249 / 0.7);
   --holographic-highlight: rgb(150 245 255 / 0.75);
   --holographic-color: rgb(0 205 240 / 0.85);
 }
@@ -872,9 +896,11 @@ h2 {
 }
 
 .bug-icon {
-	@apply
-	text-zinc-400 w-[28px] h-[28px]
-	sm:w-[36px] sm:h-[36px]
+	@apply 
+	text-zinc-100 w-[32px] h-[32px]
+	hover:text-zinc-400  
+	active:scale-[0.9]
+	sm:w-[40px] sm:h-[40px]
 }
 
 .thumbs-up-icon {
