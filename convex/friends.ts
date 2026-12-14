@@ -133,7 +133,12 @@ export const getFriends = query({
             friendIds.map(async friendId => {
                 const friend = await ctx.db.get(friendId);
                 if (!friend) return null;
-                
+
+                const stats = await ctx.db
+                    .query("stats")
+                    .withIndex("by_userId", (q) => q.eq("userId", friend._id))
+                    .unique();
+
                 const onlineRooms = await presence.listUser(ctx, friendId, true);
                 
                 return {
@@ -141,6 +146,14 @@ export const getFriends = query({
                     username: friend.username,
                     imageUrl: friend.image ? await ctx.storage.getUrl(friend.image) : null,
                     online: onlineRooms.length > 0,
+                    stats: stats ? {
+                        games: stats.games,
+                        lostGames: stats.lostGames,
+                        sipsGiven: stats.sipsGiven,
+                        sipsReceived: stats.sipsReceived,
+                        drivingSips: stats.drivingSips,
+                        drivingRecord: stats.drivingRecord
+                    } : null,
                 };
             })
         ) 

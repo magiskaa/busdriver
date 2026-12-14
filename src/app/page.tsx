@@ -5,11 +5,13 @@ import { useMutation, useQuery } from "convex/react";
 import { useConvexAuth } from "@convex-dev/auth/react";
 import { SubmitEvent, useEffect, useState } from "react";
 import { api } from "../../convex/_generated/api";
+import { Id } from "../../convex/_generated/dataModel";
 import { IoPerson, IoBug, IoArrowBack, IoSend, IoThumbsUpSharp, IoThumbsDownSharp, IoCheckboxOutline, IoCheckbox } from "react-icons/io5";
 import Image from "next/image";
 import { ToastContainer, toast, Slide } from 'react-toastify';
 import { BsPersonPlusFill } from "react-icons/bs";
 import { TbMailCheck } from "react-icons/tb";
+import { rankMaterials } from "@/lib/rankMaterials";
 
 export default function Home() {
 	const router = useRouter();
@@ -43,9 +45,23 @@ export default function Home() {
 	const [pin, setPin] = useState<string>("");
 	const [isFriends, setIsFriends] = useState<boolean>(false);
 	const [isJoining, setIsJoining] = useState<boolean>(false);
+	const [isProfile, setIsProfile] = useState<boolean>(false);
+	const [profileId, setProfileId] = useState<Id<"users"> | undefined>(undefined);
+	const achievementProgress = useQuery(api.achievements.getAchievements, profileId ? { userId: profileId } : "skip");
     const [isBugReportList, setIsBugReportList] = useState<boolean>(false);
 	const [isBugReport, setIsBugReport] = useState<boolean>(false);
 	const [text, setText] = useState<string>("");
+
+	const profilePlayer = friends?.find(friend => friend?.userId === profileId);
+	const profileImageUrl = profilePlayer?.imageUrl;
+	const profileStats = profilePlayer?.stats && {
+		games: profilePlayer?.stats.games ?? 0,
+		lostGames: profilePlayer?.stats.lostGames ?? 0,
+		received: profilePlayer?.stats.sipsReceived ?? 0,
+		given: profilePlayer?.stats.sipsGiven ?? 0,
+		drivingSips: profilePlayer?.stats.drivingSips ?? 0,
+		drivingRecord: profilePlayer?.stats.drivingRecord ?? 0,
+	};
 
 	useEffect(() => {
 		if (userId && invites && invites?.length > 0) {
@@ -309,7 +325,13 @@ export default function Home() {
 						{friends && friends?.length > 0 ? (
 							friends?.map(friend => (
 								<div key={friend?.userId}>
-									<div className={`profile-pic-div-non-absolute relative ${friend?.online ? "ring-2 ring-green-600" : "ring-2 ring-red-600"}`}>
+									<div 
+										className={`profile-pic-div-non-absolute relative ${friend?.online ? "ring-2 ring-green-600" : "ring-2 ring-red-600"}`}
+										onClick={() => {
+											setIsProfile(true);
+											setProfileId(friend?.userId);
+										}}
+									>
 										<div>
 											{friend?.imageUrl ? (
 												<Image 
@@ -344,7 +366,7 @@ export default function Home() {
 							Good news! There are now 49 different card patterns, colors and effects to be unlocked, one for each achievement (18 colors, 12 patterns, 12 effects + 7 effects from "One of Everything"-achievements). You can sync your achievements and get the new rewards by pressing the "sync"-button from the achievement list view in profile.
 						</p>
 						<p className="main-p">
-							14.12.2026 - Added a "One of Everything" achievement, updated achievement rewards.
+							14.12.2026 - Added a "One of Everything" achievement, updated achievement rewards, added friend profile window.
 						</p>
 						<p className="main-p">
 							13.12.2026 - Added game invites (invitation will be a toast notification that can be accepted by pressing on it), added an invitation option to game menu, added a friend request window to home screen.
@@ -429,6 +451,83 @@ export default function Home() {
 
 						<button
 							onClick={() => setIsFriends(false)}
+						>
+							Close
+						</button>
+					</div>
+				</div>
+			)}
+
+			{isProfile && profileId && (
+				<div className="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+					<div className="main-div max-w-md !p-2 relative sm:!p-3">
+						<div className="player-name-div pt-1.25 !pb-3 px-2">
+							<div className="profile-pic-div-non-absolute relative !w-[72px] !h-[72px]">
+								{profileImageUrl ? (
+									<Image 
+										src={profileImageUrl} 
+										alt="Avatar" 
+										fill
+										className="object-cover"
+									/>
+								) : (
+									<IoPerson className="profile-pic-icon" />
+								)}
+							</div>
+							<p className="player-p !text-xl px-4 !max-w-[300px]">
+								{profilePlayer?.username || `Player X`}
+							</p>
+						</div>
+
+						<div className="border-t border-zinc-700 py-2.5 mt-1 sm:py-4">
+							<div className="flex flex-row items-start justify-between gap-2">
+								{achievementProgress?.filter(({ category }) => category !== "oneOfEverything").map(({ category, label, best }) => {
+									const material = best ? rankMaterials[best.rank - 1] : null;
+
+									return (
+										<div key={category} className="flex w-[65px] flex-col items-center gap-1">
+											<div
+												className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-sm font-bold shadow-inner shadow-black/30"
+												style={{ background: material?.background ?? "#27272a" }}
+											>
+												{best ? best.required : "—"}
+											</div>
+											<span className="text-center text-[9px] leading-tight text-zinc-400">{label}</span>
+										</div>
+									);
+								})}
+							</div>
+						</div>
+
+						<div className="grid grid-cols-2 gap-y-2 border-t border-zinc-700 pt-2 pb-4">
+							<p className="profile-stats-p">
+								GAMES: <strong className="profile-stats-strong">{profileStats?.games ?? 0}</strong>
+							</p>
+							<p className="profile-stats-p">
+								L%: <strong className="profile-stats-strong">{profileStats ? ((profileStats.lostGames * 100) / (profileStats.games || 1)).toFixed(1) : 0}%</strong>
+							</p>
+							<p className="profile-stats-p">
+								LOST GAMES: <strong className="profile-stats-strong">{profileStats?.lostGames ?? 0}</strong>
+							</p>
+							<p className="profile-stats-p">
+								SIPS GIVEN: <strong className="profile-stats-strong">{profileStats?.given ?? 0}</strong>
+							</p>
+							<p className="profile-stats-p">
+								DRIVING SIPS: <strong className="profile-stats-strong">{profileStats?.drivingSips ?? 0}</strong>
+							</p>
+							<p className="profile-stats-p">
+								SIPS RECEIVED: <strong className="profile-stats-strong">{profileStats?.received ?? 0}</strong>
+							</p>
+							<p className="profile-stats-p">
+								DRIVING RECORD: <strong className="profile-stats-strong">{profileStats?.drivingRecord ?? 0}</strong>
+							</p>
+						</div>
+
+						<button 
+							onClick={async () => {
+								setIsProfile(false);
+								setProfileId(undefined);
+							}}
 						>
 							Close
 						</button>

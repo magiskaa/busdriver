@@ -56,18 +56,15 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
     const revealDriveCard = useMutation(api.games.revealDriveCard);
     const resolveDriveRound = useMutation(api.games.resolveDriveRound);
     const finalizeDrive = useMutation(api.games.finalizeDrive);
-
+    
     const [isMenu, setIsMenu] = useState<boolean>(false);
     const [isSettings, setIsSettings] = useState<boolean>(false);
     const [isInviting, setIsInviting] = useState<boolean>(false);
     const [isEmote, setIsEmote] = useState<boolean>(false);
     const [isProfile, setIsProfile] = useState<boolean>(false);
     const [profileId, setProfileId] = useState<Id<"users"> | undefined>(undefined);
+    const achievementProgress = useQuery(api.achievements.getAchievements, profileId ? { userId: profileId } : "skip");
     const [cards, setCards] = useState<FunctionReturnType<typeof api.cards.getCards> | undefined>();
-    const achievementProgress = useQuery(
-        api.achievements.getAchievements,
-        profileId ? { userId: profileId } : "skip"
-    );
     const [sipDistribution, setSipDistribution] = useState<{
         total: number;
         assignments: Record<string, number>;
@@ -719,8 +716,8 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                         className={`card card-with-effect ${getCardColorClass(cards?.backColor)} ${getCardPatternClass(cards?.backPattern)} ${isActiveRow ? "card-active" : "card-inactive"}`}
                         style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
                     >
-                        <span className={`card-effect card-effect-pass`} aria-hidden="true" />
-                        {/* {renderCardEffect(cards?.backEffect)} */}
+                        {/* <span className={`card-effect card-effect-pass`} aria-hidden="true" /> */}
+                        {renderCardEffect(cards?.backEffect)}
                         {renderDefaultBackPattern()}
                     </div>
                 );
@@ -1347,7 +1344,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                 ) : (<div></div>)}
                             </div>
 
-                            <div className="border-t border-zinc-700 py-2.5 mt-3 sm:py-4">
+                            <div className="border-t border-zinc-700 py-2.5 mt-1 sm:py-4">
                                 <div className="flex flex-row items-start justify-between gap-2">
                                     {achievementProgress?.filter(({ category }) => category !== "oneOfEverything").map(({ category, label, best }) => {
                                         const material = best ? rankMaterials[best.rank - 1] : null;
