@@ -88,7 +88,7 @@ export default function Home() {
 					autoClose: 30000,
 					hideProgressBar: false,
 					closeOnClick: false,
-					pauseOnHover: true,
+					pauseOnHover: false,
 					draggable: true,
 					progress: undefined,
 					pauseOnFocusLoss: false,
@@ -383,7 +383,7 @@ export default function Home() {
 
 					<div className="flex flex-col items-center justify-start h-[360px] overflow-y-auto border-t border-zinc-700 mt-1.5 sm:h-[350px]">
 						<p className="main-p mt-0! border-0!">
-							15.12.2026 - Added two new game options: random winning condition & half the sips (you can probably guess what they do from their names), updated the layout of game lobby, added sent friend requests to friend request window, added "clean drives"-stat, updated stats view.
+							15.12.2026 - Added two new game options: random winning condition & half the sips (you can probably guess what they do from their names), updated the layout of game lobby, added sent friend requests to friend request window, added "clean drives"-stat, updated stats view, modified some achievement requirements, fixed invites not declining.
 						</p>
 						<p className="main-p">
 							14.12.2026 - Added a "One of Everything" achievement, updated achievement rewards, added friend profile window, added user search to friend request window.

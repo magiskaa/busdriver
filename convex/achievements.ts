@@ -52,9 +52,9 @@ export const achievementCategories = {
 			{ name: "sg250", required: 250, text: "250 Sips Given", pattern: "diamonds", patternName: "Diamond Grid" },
 			{ name: "sg1000", required: 1000, text: "1000 Sips Given", pattern: "checkers", patternName: "Checkers" },
 			{ name: "sg2500", required: 2500, text: "2500 Sips Given", effect: "pass", effectName: "Passing Drinks" },
-			{ name: "sg10000", required: 10000, text: "10000 Sips Given", pattern: "circuit", patternName: "Circuit Board" },
-			{ name: "sg25000", required: 25000, text: "25000 Sips Given", color: "#efbf04", colorName: "Gold" },
-			{ name: "sg50000", required: 50000, text: "50000 Sips Given", effect: "hearts", effectName: "Hearts" },
+			{ name: "sg10000", required: 5000, text: "5000 Sips Given", pattern: "circuit", patternName: "Circuit Board" },
+			{ name: "sg25000", required: 10000, text: "10000 Sips Given", color: "#efbf04", colorName: "Gold" },
+			{ name: "sg50000", required: 20000, text: "20000 Sips Given", effect: "hearts", effectName: "Hearts" },
 		],
 	},
 	sipsReceived: {
@@ -65,9 +65,9 @@ export const achievementCategories = {
 			{ name: "sr250", required: 250, text: "250 Sips Received", pattern: "dots", patternName: "Dots" },
 			{ name: "sr1000", required: 1000, text: "1000 Sips Received", color: "#f4a261", colorName: "Sandy Orange" },
 			{ name: "sr2500", required: 2500, text: "2500 Sips Received", effect: "droplets", effectName: "Beer Droplets" },
-			{ name: "sr10000", required: 10000, text: "10000 Sips Received", color: "#c68346", colorName: "Copper" },
-			{ name: "sr25000", required: 25000, text: "25000 Sips Received", pattern: "woven", patternName: "Woven Bands" },
-			{ name: "sr50000", required: 50000, text: "50000 Sips Received", effect: "hypnosis", effectName: "Hypnosis" },
+			{ name: "sr10000", required: 5000, text: "5000 Sips Received", color: "#c68346", colorName: "Copper" },
+			{ name: "sr25000", required: 10000, text: "10000 Sips Received", pattern: "woven", patternName: "Woven Bands" },
+			{ name: "sr50000", required: 20000, text: "20000 Sips Received", effect: "hypnosis", effectName: "Hypnosis" },
 		],
 	},
 	drivingRecord: {
@@ -81,6 +81,19 @@ export const achievementCategories = {
 			{ name: "dr80", required: 80, text: "80 Driving Record", color: "#8ac926", colorName: "Lime" },
 			{ name: "dr90", required: 90, text: "90 Driving Record", color: "#06d6a0", colorName: "Mint" },
 			{ name: "dr100", required: 100, text: "100 Driving Record", effect: "sparkle", effectName: "Sparkle" },
+		],
+	},
+	cleanDrives: {
+		label: "Clean Drives",
+		metric: "cleanDrives",
+		milestones: [
+			{ name: "cd1", required: 1, text: "First clean drive", color: "", colorName: "" },
+			{ name: "cd3", required: 3, text: "3 clean drives", color: "", colorName: "" },
+			{ name: "cd6", required: 6, text: "6 clean drives", pattern: "", patternName: "" },
+			{ name: "cd12", required: 12, text: "12 clean drives", effect: "", effectName: "" },
+			{ name: "cd25", required: 25, text: "25 clean drives", color: "", colorName: "" },
+			{ name: "cd50", required: 50, text: "50 clean drives", color: "", colorName: "" },
+			{ name: "cd100", required: 100, text: "100 clean drives", effect: "", effectName: "" },
 		],
 	},
 	oneOfEverything: {
@@ -100,7 +113,7 @@ export const achievementCategories = {
 
 type AchievementStats = Pick<
 	Doc<"stats">,
-	"games" | "lostGames" | "currentLosingStreak" | "sipsGiven" | "sipsReceived" | "drivingRecord"
+	"games" | "lostGames" | "currentLosingStreak" | "sipsGiven" | "sipsReceived" | "drivingRecord" | "cleanDrives"
 >;
 
 export async function syncAchievementsForUser(

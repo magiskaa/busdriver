@@ -1,7 +1,7 @@
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { internalMutation, mutation, query } from "./_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { presence } from "./presence";
+import { internal } from "./_generated/api";
 
 export const getInvites = query({
     args: {},
@@ -49,12 +49,30 @@ export const sendInvite = mutation({
         
         if (invites.length > 0) return;
 
-        await ctx.db.insert("invites", {
+        const inviteId = await ctx.db.insert("invites", {
             sender: userId,
             receiver: args.receiver,
             status: "pending",
             gamePin: args.gamePin
         });
+
+        await ctx.scheduler.runAfter(60_000, internal.invites.expireInvite, { inviteId })
+    },
+});
+
+export const expireInvite = internalMutation({
+    args: { 
+        inviteId: v.id("invites") 
+    },
+    handler: async (ctx, args) => {
+        const invite = await ctx.db.get(args.inviteId);
+        
+        if (invite?.status === "pending") {
+            await ctx.db.patch(args.inviteId, {
+                ...invite,
+                status: "declined",
+            });
+        }
     },
 });
 
@@ -68,10 +86,12 @@ export const acceptInvite = mutation({
 
         const invite = await ctx.db.get(args.inviteId);
 
-        await ctx.db.patch(args.inviteId, {
-            ...invite,
-            status: "accepted",
-        });
+        if (invite?.status === "pending") {
+            await ctx.db.patch(args.inviteId, {
+                ...invite,
+                status: "accepted",
+            });
+        }
     },
 });
 
@@ -85,9 +105,11 @@ export const declineInvite = mutation({
 
         const invite = await ctx.db.get(args.inviteId);
 
-        await ctx.db.patch(args.inviteId, {
-            ...invite,
-            status: "declined",
-        });
+        if (invite?.status === "pending") {
+            await ctx.db.patch(args.inviteId, {
+                ...invite,
+                status: "declined",
+            });
+        }
     },
 });

@@ -46,6 +46,7 @@ export default function ProfilePage() {
     const [selectedImage, setSelectedImage] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const profileSaveRef = useRef(false);
     
     const [isModify, setIsModify] = useState<boolean>(false);
     const [backColor, setBackColor] = useState<string>("bg-blue-600");
@@ -104,7 +105,7 @@ export default function ProfilePage() {
                     autoClose: 30000,
                     hideProgressBar: false,
                     closeOnClick: false,
-                    pauseOnHover: true,
+                    pauseOnHover: false,
                     draggable: true,
                     progress: undefined,
                     pauseOnFocusLoss: false,
@@ -125,27 +126,34 @@ export default function ProfilePage() {
     }, [invites])
 
     const handleDone = async () => {
-        let imageId = user?.image;
+        if (profileSaveRef.current) return;
+        profileSaveRef.current = true;
 
-        if (selectedImage) {
-            const postUrl = await generateUploadUrl();
-            const result = await fetch(postUrl, {
-                method: "POST",
-                headers: { "Content-Type": selectedImage.type },
-                body: selectedImage,
+        try {
+            let imageId = user?.image;
+    
+            if (selectedImage) {
+                const postUrl = await generateUploadUrl();
+                const result = await fetch(postUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": selectedImage.type },
+                    body: selectedImage,
+                });
+                const { storageId } = await result.json();
+                imageId = storageId;
+            }
+    
+            await updateUser({
+                username: username,
+                image: imageId,
             });
-            const { storageId } = await result.json();
-            imageId = storageId;
+            
+            setIsEditProfile(false);
+            setSelectedImage(null);
+            setImagePreview(null);
+        } finally {
+            profileSaveRef.current = false;
         }
-
-        await updateUser({
-            username: username,
-            image: imageId,
-        });
-
-        setIsEditProfile(false);
-        setSelectedImage(null);
-        setImagePreview(null);
     };
 
     const handleCancel = () => {
@@ -200,34 +208,45 @@ export default function ProfilePage() {
 
             <div className="main-div flex flex-col">
                 <div className="flex items-center justify-start gap-4 relative">
-                    <div className="profile-pic-div-non-absolute relative !w-[80px] !h-[80px] sm:!w-[100px] sm:!h-[100px]">
-                        {user?.imageUrl ? (
-                            <Image 
-                            src={user.imageUrl} 
-                            alt="Avatar" 
-                            fill
-                            className="object-cover"
-                            />
-                        ) : (
-                            <IoPerson className="profile-pic-icon !w-[70px] !h-[70px] sm:!w-[84px] sm:!h-[84px]" />
-                        )}
+                    <div className="relative shrink-0">
+                        <div className="profile-pic-div-non-absolute relative !w-[80px] !h-[80px] sm:!w-[100px] sm:!h-[100px]">
+                            {user?.imageUrl ? (
+                                <Image 
+                                src={user.imageUrl} 
+                                alt="Avatar" 
+                                fill
+                                className="object-cover"
+                                />
+                            ) : (
+                                <IoPerson className="profile-pic-icon !w-[70px] !h-[70px] sm:!w-[84px] sm:!h-[84px]" />
+                            )}
+                        </div>
+                        <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
+                            <div
+                                className={`${cards?.backColor} card-pattern-${cards?.backPattern} absolute -bottom-1 left-1/2 -translate-x-1/2 -rotate-[70deg] origin-bottom rounded-sm w-[15px] h-[23px] border border-white/60 shadow-sm shadow-black/50`}
+                                style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
+                            ></div>
+                            <div
+                                className={`${cards?.faceColor} card-pattern-${cards?.facePattern} absolute -bottom-1 left-1/2 -translate-x-1/2 rotate-[70deg] origin-bottom rounded-sm w-[15px] h-[23px] border border-white/60 shadow-sm shadow-black/50`}
+                                style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
+                            ></div>
+                        </div>
                     </div>
                     
                     <div className="flex flex-row items-center gap-4 overflow-hidden">
                         <div>
                             <h2 className="!text-2xl truncate max-w-[200px]">{user?.username || "Username"}</h2>
                             <h2 className="!text-[12px] !font-normal text-zinc-500">{user?.email || "Email"}</h2>
-                        </div>
-
-                        <div className="flex flex-row gap-2">
-                            <div
-                                className={`${cards?.backColor} card-pattern-${cards?.backPattern} rounded-sm w-[22px] h-[34px] border border-white/60 shadow-sm shadow-black/50 sm:w-[15px] sm:h-[24px]`}
-                                style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
-                            ></div>
-                            <div
-                                className={`${cards?.faceColor} card-pattern-${cards?.facePattern} rounded-sm w-[22px] h-[34px] border border-white/60 shadow-sm shadow-black/50 sm:w-[15px] sm:h-[24px]`}
-                                style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
-                            ></div>
+                            {/* <div className="flex flex-row gap-2 mt-1">
+                                <div
+                                    className={`${cards?.backColor} card-pattern-${cards?.backPattern} rounded-sm w-[15px] h-[23px] border border-white/60 shadow-sm shadow-black/50 sm:w-[15px] sm:h-[24px]`}
+                                    style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
+                                ></div>
+                                <div
+                                    className={`${cards?.faceColor} card-pattern-${cards?.facePattern} rounded-sm w-[15px] h-[23px] border border-white/60 shadow-sm shadow-black/50 sm:w-[15px] sm:h-[24px]`}
+                                    style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
+                                ></div>
+                            </div> */}
                         </div>
                     </div>
 
@@ -648,17 +667,17 @@ export default function ProfilePage() {
                                                 <div key={achievement.name} className="relative">
                                                     <div
                                                         key={achievement.name}
-                                                        className={`w-[80px] h-[60px] flex items-center justify-center rounded-md border border-white/20 font-bold text-zinc-900 shadow-inner shadow-black/30 ${achievement.earned ? "" : "grayscale opacity-25"}`}
+                                                        className={`w-[70px] h-[50px] flex items-center justify-center rounded-md border border-white/20 font-bold text-zinc-900 shadow-inner shadow-black/30 ${achievement.earned ? "" : "grayscale opacity-25"}`}
                                                         style={{ background: material.background }}
                                                     >
-                                                        <p className={`text-xl text-center ${category === "oneOfEverything" ? "!text-xs" : ""}`}>
+                                                        <p className={`text-xl text-center ${category === "oneOfEverything" ? "!text-[9px]" : ""}`}>
                                                             {category === "oneOfEverything" ? achievement.text : achievement.required}
                                                         </p>
                                                     </div>
 
                                                     {achievement.earned && 
                                                         <p 
-                                                            className="absolute w-full text-center text-[9px] opacity-70"
+                                                            className="absolute w-full text-center text-[8px] opacity-70"
                                                             style={"color" in achievement ? { color: achievement.color } : undefined}
                                                         >
                                                             {"color" in achievement ? achievement.colorName : "pattern" in achievement ? achievement.patternName : "effect" in achievement ? achievement.effectName : ""}

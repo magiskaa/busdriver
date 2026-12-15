@@ -748,7 +748,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                         className={`card card-with-effect ${getCardColorClass(cards?.backColor)} ${getCardPatternClass(cards?.backPattern)} ${isActiveRow ? "card-active" : "card-inactive"}`}
                         style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
                     >
-                        {/* <span className={`card-effect card-effect-`} aria-hidden="true" /> */}
+                        {/* <span className={`card-effect card-effect-open-road`} aria-hidden="true" /> */}
                         {renderCardEffect(cards?.backEffect)}
                         {renderDefaultBackPattern()}
                     </div>
