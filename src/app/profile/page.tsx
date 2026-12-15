@@ -322,28 +322,46 @@ export default function ProfilePage() {
                     </div>
                 </div>
                 
-                <div className="grid grid-cols-2 gap-y-2 border-t border-zinc-700 py-2.5 sm:gap-y-3 sm:py-4">
-                    <p className="profile-stats-p">
-                        GAMES: <strong className="profile-stats-strong">{stats?.games?.toString() || 0}</strong>
-                    </p>
-                    <p className="profile-stats-p">
-                        L%: <strong className="profile-stats-strong">{stats ? ((stats.lostGames * 100) / (stats.games || 1)).toFixed(1) : 0}%</strong>
-                    </p>
-                    <p className="profile-stats-p">
-                        LOST GAMES: <strong className="profile-stats-strong">{stats?.lostGames?.toString() || 0}</strong>
-                    </p>
-                    <p className="profile-stats-p">
-                        SIPS GIVEN: <strong className="profile-stats-strong">{stats?.sipsGiven?.toString() || 0}</strong>
-                    </p>
-                    <p className="profile-stats-p">
-                        DRIVING SIPS: <strong className="profile-stats-strong">{stats?.drivingSips?.toString() || 0}</strong>
-                    </p>
-                    <p className="profile-stats-p">
-                        SIPS RECEIVED: <strong className="profile-stats-strong">{stats?.sipsReceived?.toString() || 0}</strong>
-                    </p>
-                    <p className="profile-stats-p">
-                        DRIVING RECORD: <strong className="profile-stats-strong">{stats?.drivingRecord?.toString() || 0}</strong>
-                    </p>
+                <div className="grid grid-cols-2 gap-y-2 gap-x-6 border-t border-zinc-700 py-2.5 px-1 sm:gap-y-3 sm:py-4">
+                    <div className="profile-stats-div">
+                        <p className="profile-stats-p">GAMES:</p>
+                        <strong className="profile-stats-strong">{stats?.games?.toString() || 0}</strong>
+                    </div>
+
+                    <div className="profile-stats-div">
+                        <p className="profile-stats-p">LOSS%:</p>
+                        <strong className="profile-stats-strong">{stats ? ((stats.lostGames * 100) / (stats.games || 1)).toFixed(1) : 0}%</strong>
+                    </div>
+
+                    <div className="profile-stats-div">
+                        <p className="profile-stats-p">LOST GAMES:</p>
+                        <strong className="profile-stats-strong">{stats?.lostGames?.toString() || 0}</strong>
+                    </div>
+
+                    <div className="profile-stats-div">
+                        <p className="profile-stats-p">DRIVING SIPS:</p>
+                        <strong className="profile-stats-strong">{stats?.drivingSips?.toString() || 0}</strong>
+                    </div>
+
+                    <div className="profile-stats-div">
+                        <p className="profile-stats-p">SIPS GIVEN:</p>
+                        <strong className="profile-stats-strong">{stats?.sipsGiven?.toString() || 0}</strong>
+                    </div>
+
+                    <div className="profile-stats-div">
+                        <p className="profile-stats-p">DRIVING RECORD:</p>
+                        <strong className="profile-stats-strong">{stats?.drivingRecord?.toString() || 0}</strong>
+                    </div>
+
+                    <div className="profile-stats-div">
+                        <p className="profile-stats-p">SIPS RECEIVED:</p>
+                        <strong className="profile-stats-strong">{stats?.sipsReceived?.toString() || 0}</strong>
+                    </div>
+                    
+                    <div className="profile-stats-div">
+                        <p className="profile-stats-p">CLEAN DRIVES:</p>
+                        <strong className="profile-stats-strong">{stats?.cleanDrives?.toString() || 0}</strong>
+                    </div>
                 </div>
 
                 <div className="flex flex-col items-center justify-start h-[185px] overflow-y-auto border-t border-zinc-700 pt-0 mt-0 sm:h-[350px]">

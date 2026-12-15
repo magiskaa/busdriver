@@ -81,6 +81,7 @@ export const getPlayers = query({
 					sipsGiven: stats?.sipsGiven ?? 0,
 					drivingSips: stats?.drivingSips ?? 0,
 					drivingRecord: stats?.drivingRecord ?? 0,
+					cleanDrives: stats?.cleanDrives ?? 0
 				};
 			})
 		);
@@ -912,12 +913,14 @@ export const finalizeDrive = mutation({
 				const gameSipsGiven = game.base.sips?.find((entry) => entry.userId === playerId)?.sipsGiven ?? 0;
 				const gameDrivingSips = (game.drive.sips ?? 0);
 				const isLoser = game.drive.loser === playerId;
+				
 				const games = (stats?.games ?? 0);
 				const lostGames = (stats?.lostGames ?? 0);
 				const sipsReceived = (stats?.sipsReceived ?? 0);
 				const sipsGiven = (stats?.sipsGiven ?? 0);
 				const drivingSips = (stats?.drivingSips ?? 0);
 				const drivingRecord = (stats?.drivingRecord ?? 0);
+				const cleanDrives = (stats?.cleanDrives ?? 0);
 				const losingStreak = (stats?.currentLosingStreak ?? 0);
 
 				const newStats = {
@@ -927,6 +930,7 @@ export const finalizeDrive = mutation({
 					sipsGiven: sipsGiven + gameSipsGiven,
 					drivingSips: isLoser ? drivingSips + gameDrivingSips : drivingSips,
 					drivingRecord: isLoser && gameDrivingSips > drivingRecord ? gameDrivingSips : drivingRecord,
+					cleanDrives: isLoser && gameDrivingSips === 0 ? cleanDrives + 1 : cleanDrives,
 					currentLosingStreak: isLoser ? losingStreak + 1 : 0,
 				};
 

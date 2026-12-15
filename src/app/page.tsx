@@ -70,6 +70,7 @@ export default function Home() {
 		given: profilePlayer?.stats.sipsGiven ?? 0,
 		drivingSips: profilePlayer?.stats.drivingSips ?? 0,
 		drivingRecord: profilePlayer?.stats.drivingRecord ?? 0,
+		cleanDrives: profilePlayer?.stats.cleanDrives ?? 0
 	};
 
 	const getCardColorTextClass = (color?: string) => {
@@ -376,13 +377,13 @@ export default function Home() {
 				<div className="main-div mb-16">
 					<h2 className="-mt-1">News and updates</h2>
 					
-					<p className="main-p !mb-2">
+					<p className="main-p mb-2!">
 						Good news! There are now 49 different card patterns, colors and effects to be unlocked, one for each achievement (18 colors, 12 patterns, 12 effects + 7 effects from "One of Everything"-achievements). You can sync your achievements and get the new rewards by pressing the "sync"-button from the achievement list view in profile.
 					</p>
 
 					<div className="flex flex-col items-center justify-start h-[360px] overflow-y-auto border-t border-zinc-700 mt-1.5 sm:h-[350px]">
-						<p className="main-p !mt-0 !border-0">
-							15.12.2026 - Added two new game options: random winning condition & half the sips (you can probably guess what they do from their names), updated the layout of game lobby, added sent friend requests to friend request window.
+						<p className="main-p mt-0! border-0!">
+							15.12.2026 - Added two new game options: random winning condition & half the sips (you can probably guess what they do from their names), updated the layout of game lobby, added sent friend requests to friend request window, added "clean drives"-stat, updated stats view.
 						</p>
 						<p className="main-p">
 							14.12.2026 - Added a "One of Everything" achievement, updated achievement rewards, added friend profile window, added user search to friend request window.
@@ -650,29 +651,47 @@ export default function Home() {
 							</div>
 						</div>
 
-						<div className="grid grid-cols-2 gap-y-2 border-t border-zinc-700 pt-2 pb-4">
-							<p className="profile-stats-p">
-								GAMES: <strong className="profile-stats-strong">{profileStats?.games ?? 0}</strong>
-							</p>
-							<p className="profile-stats-p">
-								L%: <strong className="profile-stats-strong">{profileStats ? ((profileStats.lostGames * 100) / (profileStats.games || 1)).toFixed(1) : 0}%</strong>
-							</p>
-							<p className="profile-stats-p">
-								LOST GAMES: <strong className="profile-stats-strong">{profileStats?.lostGames ?? 0}</strong>
-							</p>
-							<p className="profile-stats-p">
-								SIPS GIVEN: <strong className="profile-stats-strong">{profileStats?.given ?? 0}</strong>
-							</p>
-							<p className="profile-stats-p">
-								DRIVING SIPS: <strong className="profile-stats-strong">{profileStats?.drivingSips ?? 0}</strong>
-							</p>
-							<p className="profile-stats-p">
-								SIPS RECEIVED: <strong className="profile-stats-strong">{profileStats?.received ?? 0}</strong>
-							</p>
-							<p className="profile-stats-p">
-								DRIVING RECORD: <strong className="profile-stats-strong">{profileStats?.drivingRecord ?? 0}</strong>
-							</p>
+					<div className="grid grid-cols-2 gap-y-2 gap-x-6 border-t border-zinc-700 py-2.5 px-1 sm:gap-y-3 sm:py-4">
+						<div className="profile-stats-div">
+							<p className="profile-stats-p">GAMES:</p>
+							<strong className="profile-stats-strong">{profileStats?.games?.toString() || 0}</strong>
 						</div>
+
+						<div className="profile-stats-div">
+							<p className="profile-stats-p">LOSS%:</p>
+							<strong className="profile-stats-strong">{profileStats ? ((profileStats.lostGames * 100) / (profileStats.games || 1)).toFixed(1) : 0}%</strong>
+						</div>
+
+						<div className="profile-stats-div">
+							<p className="profile-stats-p">LOST GAMES:</p>
+							<strong className="profile-stats-strong">{profileStats?.lostGames?.toString() || 0}</strong>
+						</div>
+
+						<div className="profile-stats-div">
+							<p className="profile-stats-p">DRIVING SIPS:</p>
+							<strong className="profile-stats-strong">{profileStats?.drivingSips?.toString() || 0}</strong>
+						</div>
+
+						<div className="profile-stats-div">
+							<p className="profile-stats-p">SIPS GIVEN:</p>
+							<strong className="profile-stats-strong">{profileStats?.given?.toString() || 0}</strong>
+						</div>
+
+						<div className="profile-stats-div">
+							<p className="profile-stats-p">DRIVING RECORD:</p>
+							<strong className="profile-stats-strong">{profileStats?.drivingRecord?.toString() || 0}</strong>
+						</div>
+
+						<div className="profile-stats-div">
+							<p className="profile-stats-p">SIPS RECEIVED:</p>
+							<strong className="profile-stats-strong">{profileStats?.received?.toString() || 0}</strong>
+						</div>
+						
+						<div className="profile-stats-div">
+							<p className="profile-stats-p">CLEAN DRIVES:</p>
+							<strong className="profile-stats-strong">{profileStats?.cleanDrives?.toString() || 0}</strong>
+						</div>
+					</div>
 
 						<button 
 							onClick={async () => {

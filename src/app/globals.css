@@ -118,13 +118,13 @@ h2 {
 /* PROFILE PIC */
 .profile-pic-div {
 	@apply 
-	absolute right-3 top-3 w-[40px] h-[40px] bg-zinc-600 rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden
+	absolute right-3 top-3 w-[40px] h-[40px] bg-zinc-600 rounded-full flex items-center justify-center shrink-0 overflow-hidden
 	sm:right-12 sm:top-8 sm:w-[60px] sm:h-[60px]
 }
 
 .profile-pic-div-non-absolute {
 	@apply
-	w-[40px] h-[40px] bg-zinc-600 rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden
+	w-[40px] h-[40px] bg-zinc-600 rounded-full flex items-center justify-center shrink-0 overflow-hidden
 	sm:w-[48px] sm:h-[48px]
 }
 
@@ -135,15 +135,20 @@ h2 {
 }
 
 /* PROFILE STATS */
+.profile-stats-div {
+	@apply 
+	grid w-full grid-cols-[minmax(0,7fr)_minmax(0,3fr)] items-center
+}
+
 .profile-stats-p {
 	@apply 
-	text-sm text-zinc-400 tracking-wider
+	text-[11px] text-zinc-400 tracking-wider
 	sm:text-lg
 }
 
 .profile-stats-strong {
 	@apply
-	text-white text-lg
+	text-white text-lg text-right
 	sm:text-2xl
 }
 

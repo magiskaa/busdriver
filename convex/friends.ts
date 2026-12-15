@@ -186,7 +186,8 @@ export const getFriends = query({
                         sipsGiven: stats.sipsGiven,
                         sipsReceived: stats.sipsReceived,
                         drivingSips: stats.drivingSips,
-                        drivingRecord: stats.drivingRecord
+                        drivingRecord: stats.drivingRecord,
+                        cleanDrives: stats.cleanDrives
                     } : null,
                 };
             })

@@ -19,6 +19,7 @@ export default defineSchema({
         sipsGiven: v.number(),
         drivingSips: v.number(),
         drivingRecord: v.optional(v.number()),
+        cleanDrives: v.optional(v.number()),
         currentLosingStreak: v.optional(v.number()),
     }).index("by_userId", ["userId"]),
     reports: defineTable({
