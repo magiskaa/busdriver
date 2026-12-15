@@ -44,6 +44,8 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
     const discardGame = useMutation(api.games.discard);
     const rematch = useMutation(api.games.rematch);
     const updateCardCount = useMutation(api.games.updateCardCount);
+    const updateRandomWinCondition = useMutation(api.games.updateRandomWinCondition);
+    const updateHalfTheSips = useMutation(api.games.updateHalfTheSips);
     const revealCard = useMutation(api.games.revealCard);
     const playCard = useMutation(api.games.playCard);
     const distributeSips = useMutation(api.games.distributeSips);
@@ -70,6 +72,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
         assignments: Record<string, number>;
     } | null>(null);
     const [playingCardIndex, setPlayingCardIndex] = useState<number | null>(null);
+    const isChoosingDriverRef = useRef(false);
     const isResolvingDriveRef = useRef(false);
     const isFinalizingDriveRef = useRef(false);
     const { emotes, sendEmote } = useGameEmotes(
@@ -162,24 +165,66 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
     }, [userId, getCards]);
 
     useEffect(() => {
-        if (playersReadyDrive && 
-            game?.status === "active" &&
-            userId &&
-            game.host === userId
+        if (
+            !playersReadyDrive ||
+            game?.status !== "active" ||
+            !userId ||
+            game.host !== userId ||
+            isChoosingDriverRef.current
         ) {
-            const hands = game?.base.playerHands ? [...game.base.playerHands] : [];
-            hands.sort((a, b) => b.cards.length - a.cards.length);
-            const mostCards = hands[0].cards.length;
-            const tiedPlayers = hands?.filter(hand => hand.cards.length === mostCards).map(hand => hand.userId);
-
-            if (tiedPlayers.length <= 1) {
-                updateLoser({ pin: gamePin, loser: tiedPlayers[0] });
-                startDrive({ pin: gamePin });
-                return;
-            };
-
-            tied({ pin: gamePin, tiedPlayers })
+            return;
         }
+
+        isChoosingDriverRef.current = true;
+
+        const chooseDriver = async () => {
+            const hands = game.base.playerHands;
+            if (!hands?.length) {
+                throw new Error("No player hands found.");
+            }
+
+            const conditions = [
+                "leastCards",
+                "mostCards",
+                "leastSips",
+                "mostSips",
+            ];
+
+            const condition = game.options?.randomWinCondition
+                ? conditions[Math.floor(Math.random() * conditions.length)]
+                : "mostCards";
+
+            const scores = hands.map((hand) => {
+                const sips = game.base.sips?.find(
+                    (entry) => entry.userId === hand.userId
+                );
+
+                return {
+                    userId: hand.userId,
+                    score: condition.endsWith("Cards")
+                        ? hand.cards.length
+                        : (sips?.sipsReceived ?? 0),
+                };
+            });
+
+            const values = scores.map((player) => player.score);
+            const target = condition.startsWith("least")
+                ? Math.min(...values)
+                : Math.max(...values);
+
+            const tiedPlayers = scores
+                .filter((player) => player.score === target)
+                .map((player) => player.userId);
+
+            if (tiedPlayers.length === 1) {
+                await updateLoser({ pin: gamePin, loser: tiedPlayers[0] });
+                await startDrive({ pin: gamePin });
+            } else {
+                await tied({ pin: gamePin, tiedPlayers });
+            }
+        };
+
+        chooseDriver();
     }, [game, playersReadyDrive, gamePin, tied, startDrive, userId, updateLoser]);
 
     useEffect(() => {
@@ -935,7 +980,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                                 await new Promise(resolve => setTimeout(resolve, 400));
                                             }
                                             await playCard({ pin: gamePin, userId: userId, card });
-                                            const sips = (6 - lastRevealedRow) * 2;
+                                            const sips = game.options?.halfTheSips ? (6 - lastRevealedRow) : (6 - lastRevealedRow) * 2;
                                             const initialAssignments: Record<string, number> = {};
                                             players?.forEach(p => initialAssignments[p._id] = 0);
                                             setSipDistribution({
@@ -1183,10 +1228,10 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                 }
 
                 <div className="main-div">
-                    <div className="flex flex-row items-center justify-between">
-                        <h2>Joined Players</h2>
-                        <h2>{players?.length} / 6</h2>
-                        <div className="flex flex-row items-center justify-center -space-x-0.5 w-[60px]">
+                    <p className="text-center font-bold mb-3">Game Options</p>
+
+                    <div className="grid w-full grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-2">
+                        <div className="flex flex-row items-center justify-center -space-x-0.5 w-[60px] mx-auto">
                             {Array.from({ length: cardCount || 5 }).map((_, idx) => (
                                 <div 
                                     key={idx} 
@@ -1195,6 +1240,49 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                 ></div>
                             ))}
                         </div>
+
+                        <div className="flex flex-row items-center mx-auto">
+                            <p 
+                                className={`text-[9px] text-center font-bold ${getCardColorTextClass(cards?.backColor)}`}
+                                style={cards?.backColor.startsWith("#") ? { color: cards.backColor } : undefined}
+                            >
+                                Random winning <br/> condition
+                            </p>
+                            {game.options?.randomWinCondition ? (
+                                <div className="flex justify-end">
+                                    <IoCheckmark size={38} className="text-green-600 ml-2 sm:ml-4" />
+                                </div>
+                            ) : (
+                                <div className="flex justify-end">
+                                    <IoClose size={38} className="text-red-700 ml-2 sm:ml-4" />
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="flex flex-row items-center mx-auto">
+                            <p 
+                                className={`text-[9px] text-center font-bold ${getCardColorTextClass(cards?.backColor)}`}
+                                style={cards?.backColor.startsWith("#") ? { color: cards.backColor } : undefined}
+                            >
+                                Half the <br/> sips
+                            </p>
+                            {game.options?.halfTheSips ? (
+                                <div className="flex justify-end">
+                                    <IoCheckmark size={38} className="text-green-600 ml-2 sm:ml-4" />
+                                </div>
+                            ) : (
+                                <div className="flex justify-end">
+                                    <IoClose size={38} className="text-red-700 ml-2 sm:ml-4" />
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="main-div">
+                    <div className="flex flex-row items-center justify-between">
+                        <h2>Joined Players</h2>
+                        <h2>{players?.length} / 6</h2>
                     </div>
 
                     <div className="players-list-div">
@@ -1404,43 +1492,86 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                     <div className="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
                         <div className="main-div max-w-md !p-2 relative sm:!p-3">
                             <h2 className="text-center py-1">Game Settings</h2>
-                            <p 
-                                className={`text-center font-bold mb-3 ${getCardColorTextClass(cards?.backColor)}`}
-                                style={cards?.backColor.startsWith("#") ? { color: cards.backColor } : undefined}
-                            >
-                                Card Count
-                            </p>
                             
-                            <div className="flex flex-row items-center justify-center gap-5 mt-4 mb-8">
-                                <div 
-                                    className={`card-count-div ${cardCount === 1 ? `${getCardColorTextClass(cards?.backColor)}` : ""}`} onClick={() => updateCardCount({ pin: gamePin, cardCount: 1 })}
-                                    style={cardCount === 1 && cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
-                                >
-                                    <strong>1</strong>
+                            <div className="flex flex-col gap-6 pt-2">
+                                <div>
+                                    <p 
+                                        className={`text-center font-bold mb-3 ${getCardColorTextClass(cards?.backColor)}`}
+                                        style={cards?.backColor.startsWith("#") ? { color: cards.backColor } : undefined}
+                                    >
+                                        Card Count
+                                    </p>
+                                    <div className="flex flex-row items-center justify-center gap-5">
+                                        <div 
+                                            className={`card-count-div ${cardCount === 1 ? `${getCardColorTextClass(cards?.backColor)}` : ""}`} 
+                                            style={cardCount === 1 && cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
+                                            onClick={() => updateCardCount({ pin: gamePin, cardCount: 1 })}
+                                        >
+                                            <strong>1</strong>
+                                        </div>
+                                        <div 
+                                            className={`card-count-div ${cardCount === 2 ? `${getCardColorTextClass(cards?.backColor)}` : ""}`} 
+                                            style={cardCount === 2 && cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
+                                            onClick={() => updateCardCount({ pin: gamePin, cardCount: 2 })}
+                                        >
+                                            <strong>2</strong>
+                                        </div>
+                                        <div 
+                                            className={`card-count-div ${cardCount === 3 ? `${getCardColorTextClass(cards?.backColor)}` : ""}`} 
+                                            style={cardCount === 3 && cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
+                                            onClick={() => updateCardCount({ pin: gamePin, cardCount: 3 })}
+                                        >
+                                            <strong>3</strong>
+                                        </div>
+                                        <div 
+                                            className={`card-count-div ${cardCount === 4 ? `${getCardColorTextClass(cards?.backColor)}` : ""}`} 
+                                            style={cardCount === 4 && cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
+                                            onClick={() => updateCardCount({ pin: gamePin, cardCount: 4 })}
+                                        >
+                                            <strong>4</strong>
+                                        </div>
+                                        <div 
+                                            className={`card-count-div ${cardCount === 5 ? `${getCardColorTextClass(cards?.backColor)}` : ""}`} 
+                                            style={cardCount === 5 && cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
+                                            onClick={() => updateCardCount({ pin: gamePin, cardCount: 5 })}
+                                        >
+                                            <strong>5</strong>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div 
-                                    className={`card-count-div ${cardCount === 2 ? `${getCardColorTextClass(cards?.backColor)}` : ""}`} onClick={() => updateCardCount({ pin: gamePin, cardCount: 2 })}
-                                    style={cardCount === 2 && cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
-                                >
-                                    <strong>2</strong>
+
+                                <div className="grid w-full grid-cols-[minmax(0,4fr)_minmax(0,1fr)] items-center gap-2">
+                                    <p 
+                                        className={`text-center font-bold ${getCardColorTextClass(cards?.backColor)}`}
+                                        style={cards?.backColor.startsWith("#") ? { color: cards.backColor } : undefined}
+                                    >
+                                        Random winning condition
+                                    </p>
+                                    <input 
+                                        type="checkbox" 
+                                        className="w-6 h-6" 
+                                        checked={game?.options?.randomWinCondition ?? false}
+                                        onChange={(event) => {
+                                            updateRandomWinCondition({ pin: gamePin, state: event.target.checked });
+                                        }}
+                                    />
                                 </div>
-                                <div 
-                                    className={`card-count-div ${cardCount === 3 ? `${getCardColorTextClass(cards?.backColor)}` : ""}`} onClick={() => updateCardCount({ pin: gamePin, cardCount: 3 })}
-                                    style={cardCount === 3 && cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
-                                >
-                                    <strong>3</strong>
-                                </div>
-                                <div 
-                                    className={`card-count-div ${cardCount === 4 ? `${getCardColorTextClass(cards?.backColor)}` : ""}`} onClick={() => updateCardCount({ pin: gamePin, cardCount: 4 })}
-                                    style={cardCount === 4 && cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
-                                >
-                                    <strong>4</strong>
-                                </div>
-                                <div 
-                                    className={`card-count-div ${cardCount === 5 ? `${getCardColorTextClass(cards?.backColor)}` : ""}`} onClick={() => updateCardCount({ pin: gamePin, cardCount: 5 })}
-                                    style={cardCount === 5 && cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
-                                >
-                                    <strong>5</strong>
+
+                                <div className="grid w-full grid-cols-[minmax(0,4fr)_minmax(0,1fr)] items-center gap-2 mb-6">
+                                    <p 
+                                        className={`text-center font-bold ${getCardColorTextClass(cards?.backColor)}`}
+                                        style={cards?.backColor.startsWith("#") ? { color: cards.backColor } : undefined}
+                                    >
+                                        Half the sips
+                                    </p>
+                                    <input 
+                                        type="checkbox" 
+                                        className="w-6 h-6" 
+                                        checked={game?.options?.halfTheSips ?? false}
+                                        onChange={(event) => {
+                                            updateHalfTheSips({ pin: gamePin, state: event.target.checked });
+                                        }}
+                                    />
                                 </div>
                             </div>
 

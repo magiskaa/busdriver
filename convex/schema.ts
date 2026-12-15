@@ -36,6 +36,10 @@ export default defineSchema({
         active: v.boolean(),
         host: v.id("users"),
         players: v.array(v.id("users")),
+        options: v.optional(v.object({
+            randomWinCondition: v.boolean(),
+            halfTheSips: v.boolean(),
+        })),
         base: v.object({
             ready: v.array(v.id("users")),
             cardCount: v.optional(v.number()),

@@ -125,6 +125,10 @@ export const create = mutation({
 			active: true,
 			host: args.userId,
 			players: [args.userId],
+			options: {
+				randomWinCondition: false,
+				halfTheSips: false,
+			},
 			base: {
 				ready: [],
 				cardCount: 5,
@@ -301,6 +305,10 @@ export const rematch = mutation({
 			active: true,
 			host: args.host,
 			players: args.players,
+			options: {
+				randomWinCondition: false,
+				halfTheSips: false,
+			},
 			base: {
 				ready: [],
 				cardCount: 5,
@@ -331,6 +339,56 @@ export const updateCardCount = mutation({
 			base: {
 				...game.base,
 				cardCount: args.cardCount,
+			},
+		});
+	},
+});
+
+export const updateRandomWinCondition = mutation({
+	args: {
+		pin: v.string(),
+		state: v.boolean(),
+	},
+	handler: async (ctx, args) => {
+		const game = await ctx.db
+			.query("games")
+			.withIndex("by_pin", (query) => query.eq("pin", args.pin))
+			.unique();
+
+		if (!game) { throw new Error("Game not found."); }
+
+		await ctx.db.patch(game._id, {
+			options: {
+				...(game.options ?? {
+					randomWinCondition: false,
+					halfTheSips: false,
+				}),
+				randomWinCondition: args.state,
+			},
+		});
+	},
+});
+
+export const updateHalfTheSips = mutation({
+	args: {
+		pin: v.string(),
+		state: v.boolean(),
+	},
+	handler: async (ctx, args) => {
+		const game = await ctx.db
+			.query("games")
+			.withIndex("by_pin", (query) => query.eq("pin", args.pin))
+			.unique();
+
+		if (!game) { throw new Error("Game not found."); }
+
+		await ctx.db.patch(game._id, {
+			options: {
+				...(game.options ?? {
+					randomWinCondition: false,
+					halfTheSips: false,
+				}),
+				halfTheSips: args.state,
 			},
 		});
 	},
@@ -727,7 +785,7 @@ export const revealDriveCard = mutation({
 		if (!card) return;
 
 		const isPenalty = isPenaltyCard(card);
-		const sipIncrement = isPenalty ? (6 - row) * 2 : 0;
+		const sipIncrement = isPenalty ? game.options?.halfTheSips ? (6 - row) : (6 - row) * 2 : 0;
 		const newSips = (game.drive.sips ?? 0) + sipIncrement;
 		const newRevealed = [...revealed, args.index];
 

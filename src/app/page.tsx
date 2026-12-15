@@ -373,6 +373,9 @@ export default function Home() {
 							Good news! There are now 49 different card patterns, colors and effects to be unlocked, one for each achievement (18 colors, 12 patterns, 12 effects + 7 effects from "One of Everything"-achievements). You can sync your achievements and get the new rewards by pressing the "sync"-button from the achievement list view in profile.
 						</p>
 						<p className="main-p">
+							15.12.2026 - Added two new game options: random winning condition & half the sips (you can probably guess what they do from their names), updated the layout of game lobby.
+						</p>
+						<p className="main-p">
 							14.12.2026 - Added a "One of Everything" achievement, updated achievement rewards, added friend profile window, added user search to friend request window.
 						</p>
 						<p className="main-p">
