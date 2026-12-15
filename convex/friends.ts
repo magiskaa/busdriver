@@ -91,6 +91,40 @@ export const getRequests = query({
     },
 });
 
+export const getRequestsByMe = query({
+    args: {},
+    handler: async (ctx) => {
+        const userId = await getAuthUserId(ctx);
+        if (!userId) return null;
+
+        const asUserA = await ctx.db
+            .query("friendships")
+            .withIndex("by_userA_status", (q) => q.eq("userA", userId).eq("status", "pending"))
+            .collect();
+
+        const asUserB = await ctx.db
+            .query("friendships")
+            .withIndex("by_userB_status", (q) => q.eq("userB", userId).eq("status", "pending"))
+            .collect();
+
+        const requests = [...asUserA, ...asUserB].filter(req => req.requestedBy === userId);
+
+        return Promise.all(
+            requests.map(async req => {
+                const recipient = await ctx.db.get(req.userA === userId ? req.userB : req.userA);
+
+                return {
+                    ...req,
+                    recipient: recipient ? {
+                        username: recipient.username,
+                        imageUrl: recipient.image ? await ctx.storage.getUrl(recipient.image) : null,
+                    } : null,
+                };
+            })
+        )
+    },
+});
+
 export const getFriendships = query({
     args: {},
     handler: async (ctx) => {

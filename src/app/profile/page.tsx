@@ -27,6 +27,7 @@ export default function ProfilePage() {
     const stats = useQuery(api.stats.getStats, userId ? { userId: userId } : "skip");
     const games = useQuery(api.stats.getGames, userId ? { userId: userId } : "skip");
     const achievementProgress = useQuery(api.achievements.getAchievements, {});
+    const cards = useQuery(api.cards.getCards);
     const friends = useQuery(api.friends.getFriends);
     const invites = useQuery(api.invites.getInvites);
         
@@ -35,7 +36,6 @@ export default function ProfilePage() {
     const joinGame = useMutation(api.games.join);
     const updateUser = useMutation(api.users.update);
     const generateUploadUrl = useMutation(api.users.generateUploadUrl);
-    const getCards = useMutation(api.cards.getCards);
     const updateCards = useMutation(api.cards.updateCards);
     const sync = useMutation(api.achievements.syncAchievements);
 
@@ -47,7 +47,6 @@ export default function ProfilePage() {
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     
-    const [cards, setCards] = useState<FunctionReturnType<typeof api.cards.getCards> | undefined>();
     const [isModify, setIsModify] = useState<boolean>(false);
     const [backColor, setBackColor] = useState<string>("bg-blue-600");
     const [faceColor, setFaceColor] = useState<string>("bg-white");
@@ -95,18 +94,6 @@ export default function ProfilePage() {
     };
 
     const [isShowAchievements, setIsShowAchievements] = useState<boolean>(false);
-    
-    useEffect(() => {
-        setCards(undefined);
-        if (!userId) return;
-
-        let active = true;
-
-        getCards({ userId })
-            .then((result) => { if (active) setCards(result); })
-
-        return () => { active = false; };
-    }, [userId, getCards]);
 
     useEffect(() => {
         if (userId && invites && invites?.length > 0) {
@@ -592,9 +579,6 @@ export default function ProfilePage() {
                             onClick={async () => {
                                 if (userId) {
                                     await updateCards({ userId, backColor, faceColor, backPattern, facePattern, backEffect, faceEffect });
-                                    setCards((current) => current && {
-                                        ...current, backColor, faceColor, backPattern, facePattern, backEffect, faceEffect,
-                                    });
                                 }
                                 setIsModify(false);
                             }}
@@ -612,10 +596,7 @@ export default function ProfilePage() {
 
                         <div 
                             className="absolute right-2 top-2 bg-zinc-600 p-1.5 rounded-xl active:scale-[0.9]"
-                            onClick={async () => {
-                                await sync({});
-                                userId && setCards(await getCards({ userId }));
-                            }}
+                            onClick={async () => await sync({})}
                         >
                             Sync
                         </div>

@@ -24,7 +24,9 @@ export default function Home() {
 	const userId = useQuery(api.users.getUserId);
     const user = useQuery(api.users.getUser);
 	const ongoingGame = useQuery(api.games.getOngoing, userId ? { userId: userId } : "skip");
+    const cards = useQuery(api.cards.getCards);
 	const friendRequests = useQuery(api.friends.getRequests);
+	const friendRequestsByMe = useQuery(api.friends.getRequestsByMe);
 	const friendships = useQuery(api.friends.getFriendships);
 	const friends = useQuery(api.friends.getFriends);
 	const invites = useQuery(api.invites.getInvites);
@@ -69,6 +71,12 @@ export default function Home() {
 		drivingSips: profilePlayer?.stats.drivingSips ?? 0,
 		drivingRecord: profilePlayer?.stats.drivingRecord ?? 0,
 	};
+
+	const getCardColorTextClass = (color?: string) => {
+        if (color === "bg-blue-600") return "!text-blue-600";
+        if (color === "bg-white") return "!text-white";
+        return "";
+    };
 
 	useEffect(() => {
 		if (userId && invites && invites?.length > 0) {
@@ -367,13 +375,14 @@ export default function Home() {
 
 				<div className="main-div mb-16">
 					<h2 className="-mt-1">News and updates</h2>
+					
+					<p className="main-p !mb-2">
+						Good news! There are now 49 different card patterns, colors and effects to be unlocked, one for each achievement (18 colors, 12 patterns, 12 effects + 7 effects from "One of Everything"-achievements). You can sync your achievements and get the new rewards by pressing the "sync"-button from the achievement list view in profile.
+					</p>
 
 					<div className="flex flex-col items-center justify-start h-[360px] overflow-y-auto border-t border-zinc-700 mt-1.5 sm:h-[350px]">
 						<p className="main-p !mt-0 !border-0">
-							Good news! There are now 49 different card patterns, colors and effects to be unlocked, one for each achievement (18 colors, 12 patterns, 12 effects + 7 effects from "One of Everything"-achievements). You can sync your achievements and get the new rewards by pressing the "sync"-button from the achievement list view in profile.
-						</p>
-						<p className="main-p">
-							15.12.2026 - Added two new game options: random winning condition & half the sips (you can probably guess what they do from their names), updated the layout of game lobby.
+							15.12.2026 - Added two new game options: random winning condition & half the sips (you can probably guess what they do from their names), updated the layout of game lobby, added sent friend requests to friend request window.
 						</p>
 						<p className="main-p">
 							14.12.2026 - Added a "One of Everything" achievement, updated achievement rewards, added friend profile window, added user search to friend request window.
@@ -424,42 +433,91 @@ export default function Home() {
 							/>
 						</div>
 						
-						<div className="flex flex-col gap-2 max-h-[80vh] overflow-y-auto mb-4">
-							{friendRequests && friendRequests?.length > 0 ? (
-								friendRequests?.map(req => (
-									<div key={req._id} className="player-div !p-2.5">
-										<div className="flex items-center gap-3 relative">
-											<div className="profile-pic-div-non-absolute relative">
-												{req.sender?.imageUrl ? (
-													<Image 
-														src={req.sender.imageUrl} 
-														alt="Avatar" 
-														fill
-														className="object-cover"
-													/>
-												) : (
-													<IoPerson className="profile-pic-icon" />
-												)}
+						<div className="flex flex-col gap-6">
+							<div className="flex flex-col gap-2 max-h-[80vh] overflow-y-auto mb-4">
+								<p 
+									className={`text-blue-500 text-center font-bold ${getCardColorTextClass(cards?.backColor)}`}
+									style={cards?.backColor.startsWith("#") ? { color: cards.backColor } : undefined}
+								>
+									Received
+								</p>
+
+								{friendRequests && friendRequests?.length > 0 ? (
+									friendRequests?.map(req => (
+										<div key={req._id} className="player-div !p-2.5">
+											<div className="flex items-center gap-3 relative">
+												<div className="profile-pic-div-non-absolute relative">
+													{req.sender?.imageUrl ? (
+														<Image 
+															src={req.sender.imageUrl} 
+															alt="Avatar" 
+															fill
+															className="object-cover"
+														/>
+													) : (
+														<IoPerson className="profile-pic-icon" />
+													)}
+												</div>
+												
+												<span className="player-p">
+													{req.sender?.username ?? "Username"}
+												</span>
 											</div>
 											
-											<span className="player-p">
-												{req.sender?.username ?? "Username"}
-											</span>
+											<div className="flex items-center gap-3">
+												<TbMailCheck 
+													className="pending-icon" 
+													onClick={() => {
+														userId && acceptRequest({ userA: userId, userB: req.requestedBy });
+													}}
+												/>
+											</div>
 										</div>
-										
-										<div className="flex items-center gap-3">
-											<TbMailCheck 
-												className="pending-icon" 
-												onClick={() => {
-													userId && acceptRequest({ userA: userId, userB: req.requestedBy });
-												}}
-											/>
+									))
+								) : (
+									<p className="text-zinc-600 text-sm text-center py-5 italic">There are no friend requests for you at the moment.</p>
+								)}
+							</div>
+
+							<div className="flex flex-col gap-2 max-h-[80vh] overflow-y-auto mb-4">
+								<p 
+									className={`text-blue-500 text-center font-bold ${getCardColorTextClass(cards?.backColor)}`}
+									style={cards?.backColor.startsWith("#") ? { color: cards.backColor } : undefined}
+								>
+									Sent
+								</p>
+
+								{friendRequestsByMe && friendRequestsByMe?.length > 0 ? (
+									friendRequestsByMe?.map(req => (
+										<div key={req._id} className="player-div !p-2.5">
+											<div className="flex items-center gap-3 relative">
+												<div className="profile-pic-div-non-absolute relative">
+													{req.recipient?.imageUrl ? (
+														<Image 
+															src={req.recipient.imageUrl} 
+															alt="Avatar" 
+															fill
+															className="object-cover"
+														/>
+													) : (
+														<IoPerson className="profile-pic-icon" />
+													)}
+												</div>
+												
+												<span className="player-p">
+													{req.recipient?.username ?? "Username"}
+												</span>
+											</div>
+											
+											<div className="flex items-center gap-3">
+												<IoTimeOutline className="pending-icon" />
+											</div>
 										</div>
-									</div>
-								))
-							) : (
-								<p className="text-zinc-600 text-sm text-center py-5 italic">There are no friend requests for you at the moment :(</p>
-							)}
+									))
+								) : (
+									<p className="text-zinc-600 text-sm text-center py-5 italic">You have not sent any friend requests. <br/> Press the search icon to send.</p>
+								)}
+							</div>
 						</div>
 
 						<button

@@ -1,19 +1,20 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { getAuthUserId } from "@convex-dev/auth/server";
 
-export const getCards = mutation({
-    args: {
-        userId: v.id("users")
-    },
+export const getCards = query({
+    args: {},
     handler: async (ctx, args) => {
+        const userId = await getAuthUserId(ctx);
+        if (!userId) return null;
+
         const cards = await ctx.db
             .query("cards")
-            .withIndex("by_userId", (q) => q.eq("userId", args.userId))
+            .withIndex("by_userId", (q) => q.eq("userId", userId))
             .unique();
 
         if (!cards) {
-            await ctx.db.insert("cards", {
-                userId: args.userId,
+            return {
                 backColor: "bg-blue-600",
                 faceColor: "bg-white",
                 colors: [],
@@ -23,20 +24,21 @@ export const getCards = mutation({
                 backEffect: "none",
                 faceEffect: "none",
                 effects: [],
-            });
+            };
+        } else {
+            return {
+                backColor: cards?.backColor ?? "bg-blue-600",
+                faceColor: cards?.faceColor ?? "bg-white",
+                colors: cards?.colors ?? [],
+                backPattern: cards?.backPattern ?? "default",
+                facePattern: cards?.facePattern ?? "none",
+                patterns: cards?.patterns ?? [],
+                backEffect: cards?.backEffect ?? "none",
+                faceEffect: cards?.faceEffect ?? "none",
+                effects: cards?.effects ?? [],
+            };
         }
 
-        return {
-            backColor: cards?.backColor ?? "bg-blue-600",
-            faceColor: cards?.faceColor ?? "bg-white",
-            colors: cards?.colors ?? [],
-            backPattern: cards?.backPattern ?? "default",
-            facePattern: cards?.facePattern ?? "none",
-            patterns: cards?.patterns ?? [],
-            backEffect: cards?.backEffect ?? "none",
-            faceEffect: cards?.faceEffect ?? "none",
-            effects: cards?.effects ?? [],
-        };
     },
 });
 
