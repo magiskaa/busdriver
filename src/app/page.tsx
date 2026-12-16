@@ -378,12 +378,15 @@ export default function Home() {
 					<h2 className="-mt-1">News and updates</h2>
 					
 					<p className="main-p mb-2!">
-						Good news! There are now 49 different card patterns, colors and effects to be unlocked, one for each achievement (18 colors, 12 patterns, 12 effects + 7 effects from "One of Everything"-achievements). You can sync your achievements and get the new rewards by pressing the "sync"-button from the achievement list view in profile.
+						Good news! There are now 56 different card patterns, colors and effects to be unlocked, one for each achievement (22 colors, 13 patterns, 14 effects + 7 effects from "One of Everything"-achievements). You can sync your achievements and get the new rewards by pressing the "sync"-button from the achievement list view in profile.
 					</p>
 
 					<div className="flex flex-col items-center justify-start h-[360px] overflow-y-auto border-t border-zinc-700 mt-1.5 sm:h-[350px]">
 						<p className="main-p mt-0! border-0!">
-							15.12.2026 - Added two new game options: random winning condition & half the sips (you can probably guess what they do from their names), updated the layout of game lobby, added sent friend requests to friend request window, added "clean drives"-stat, updated stats view, modified some achievement requirements, fixed invites not declining.
+							16.12.2026 - Added rewards for "clean drives"-achievements, added more random losing conditions.
+						</p>
+						<p className="main-p">
+							15.12.2026 - Added two new game options: random losing condition & half the sips (you can probably guess what they do from their names), updated the layout of game lobby, added sent friend requests to friend request window, added "clean drives"-stat, updated stats view, modified some achievement requirements, fixed invites not declining.
 						</p>
 						<p className="main-p">
 							14.12.2026 - Added a "One of Everything" achievement, updated achievement rewards, added friend profile window, added user search to friend request window.

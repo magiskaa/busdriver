@@ -44,7 +44,8 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
     const discardGame = useMutation(api.games.discard);
     const rematch = useMutation(api.games.rematch);
     const updateCardCount = useMutation(api.games.updateCardCount);
-    const updateRandomWinCondition = useMutation(api.games.updateRandomWinCondition);
+    const updateRandomLosingCondition = useMutation(api.games.updateRandomLosingCondition);
+    const updateLosingCondition = useMutation(api.games.updateLosingCondition);
     const updateHalfTheSips = useMutation(api.games.updateHalfTheSips);
     const revealCard = useMutation(api.games.revealCard);
     const playCard = useMutation(api.games.playCard);
@@ -170,16 +171,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                 throw new Error("No player hands found.");
             }
 
-            const conditions = [
-                "leastCards",
-                "mostCards",
-                "leastSips",
-                "mostSips",
-            ];
-
-            const condition = game.options?.randomWinCondition
-                ? conditions[Math.floor(Math.random() * conditions.length)]
-                : "mostCards";
+            const condition = game.options?.losingCondition ?? "Most Cards";
 
             const scores = hands.map((hand) => {
                 const sips = game.base.sips?.find(
@@ -190,12 +182,14 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                     userId: hand.userId,
                     score: condition.endsWith("Cards")
                         ? hand.cards.length
-                        : (sips?.sipsReceived ?? 0),
+                        : condition.endsWith("Given")
+                            ? (sips?.sipsGiven ?? 0)
+                            : (sips?.sipsReceived ?? 0),
                 };
             });
 
             const values = scores.map((player) => player.score);
-            const target = condition.startsWith("least")
+            const target = condition.startsWith("Least")
                 ? Math.min(...values)
                 : Math.max(...values);
 
@@ -748,7 +742,7 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                         className={`card card-with-effect ${getCardColorClass(cards?.backColor)} ${getCardPatternClass(cards?.backPattern)} ${isActiveRow ? "card-active" : "card-inactive"}`}
                         style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
                     >
-                        {/* <span className={`card-effect card-effect-open-road`} aria-hidden="true" /> */}
+                        {/* <span className={`card-effect card-effect-snow`} aria-hidden="true" /> */}
                         {renderCardEffect(cards?.backEffect)}
                         {renderDefaultBackPattern()}
                     </div>
@@ -913,7 +907,12 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                     </div>
                 )}
 
+
                 <div className="player-cards-div relative">
+                    {game.options?.randomLosingCondition && lastRevealedRow <= 2 &&
+                        <p className="absolute -top-6 text-zinc-400 text-sm text-center">Losing Condition: {game.options.losingCondition}</p>
+                    }
+
                     {emotes
                         .filter((emote) => emote.userId === userId)
                         .map((emote) => (
@@ -1219,11 +1218,11 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                     <p className="text-center font-bold mb-3">Game Options</p>
 
                     <div className="grid w-full grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-2">
-                        <div className="flex flex-row items-center justify-center -space-x-0.5 w-[60px] mx-auto">
+                        <div className="flex flex-row items-center justify-center -space-x-0.75 mx-auto">
                             {Array.from({ length: cardCount || 5 }).map((_, idx) => (
                                 <div 
                                     key={idx} 
-                                    className={`rounded-sm w-[12px] h-[19px] border border-white/60 shadow-sm shadow-black/50 sm:w-[15px] sm:h-[24px] ${getCardColorClass(cards?.backColor)}`}
+                                    className={`rounded-sm w-[15px] h-[23px] border border-white/60 shadow-sm shadow-black/50 sm:w-[20px] sm:h-[32px] ${getCardColorClass(cards?.backColor)}`}
                                     style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
                                 ></div>
                             ))}
@@ -1234,15 +1233,15 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                 className={`text-[9px] text-center font-bold ${getCardColorTextClass(cards?.backColor)}`}
                                 style={cards?.backColor.startsWith("#") ? { color: cards.backColor } : undefined}
                             >
-                                Random winning <br/> condition
+                                Random losing <br/> condition
                             </p>
-                            {game.options?.randomWinCondition ? (
+                            {game.options?.randomLosingCondition ? (
                                 <div className="flex justify-end">
-                                    <IoCheckmark size={38} className="text-green-600 ml-2 sm:ml-4" />
+                                    <IoCheckmark size={38} className="text-green-600 -mr-2 ml-2 sm:ml-4" />
                                 </div>
                             ) : (
                                 <div className="flex justify-end">
-                                    <IoClose size={38} className="text-red-700 ml-2 sm:ml-4" />
+                                    <IoClose size={38} className="text-red-700 -mr-2 ml-2 sm:ml-4" />
                                 </div>
                             )}
                         </div>
@@ -1256,11 +1255,11 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                             </p>
                             {game.options?.halfTheSips ? (
                                 <div className="flex justify-end">
-                                    <IoCheckmark size={38} className="text-green-600 ml-2 sm:ml-4" />
+                                    <IoCheckmark size={38} className="text-green-600 -mr-2 ml-2 sm:ml-4" />
                                 </div>
                             ) : (
                                 <div className="flex justify-end">
-                                    <IoClose size={38} className="text-red-700 ml-2 sm:ml-4" />
+                                    <IoClose size={38} className="text-red-700 -mr-2 ml-2 sm:ml-4" />
                                 </div>
                             )}
                         </div>
@@ -1551,14 +1550,14 @@ export default function GamePage({ params }: { params: Promise<{ pin: string }>;
                                         className={`text-center font-bold ${getCardColorTextClass(cards?.backColor)}`}
                                         style={cards?.backColor.startsWith("#") ? { color: cards.backColor } : undefined}
                                     >
-                                        Random winning condition
+                                        Random losing condition
                                     </p>
                                     <input 
                                         type="checkbox" 
                                         className="w-6 h-6" 
-                                        checked={game?.options?.randomWinCondition ?? false}
+                                        checked={game?.options?.randomLosingCondition ?? false}
                                         onChange={(event) => {
-                                            updateRandomWinCondition({ pin: gamePin, state: event.target.checked });
+                                            updateRandomLosingCondition({ pin: gamePin, state: event.target.checked });
                                         }}
                                     />
                                 </div>

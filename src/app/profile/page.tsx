@@ -223,11 +223,11 @@ export default function ProfilePage() {
                         </div>
                         <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
                             <div
-                                className={`${cards?.backColor} card-pattern-${cards?.backPattern} absolute -bottom-1 left-1/2 -translate-x-1/2 -rotate-[70deg] origin-bottom rounded-sm w-[15px] h-[23px] border border-white/60 shadow-sm shadow-black/50`}
+                                className={`${cards?.backColor} card-pattern-${cards?.backPattern} absolute bottom-0 left-1/2 -translate-x-1/2 -rotate-[70deg] origin-bottom rounded-sm w-[15px] h-[23px] border border-white/60 shadow-sm shadow-black/50`}
                                 style={cards?.backColor.startsWith("#") ? { backgroundColor: cards.backColor } : undefined}
                             ></div>
                             <div
-                                className={`${cards?.faceColor} card-pattern-${cards?.facePattern} absolute -bottom-1 left-1/2 -translate-x-1/2 rotate-[70deg] origin-bottom rounded-sm w-[15px] h-[23px] border border-white/60 shadow-sm shadow-black/50`}
+                                className={`${cards?.faceColor} card-pattern-${cards?.facePattern} absolute bottom-0 left-1/2 -translate-x-1/2 rotate-[70deg] origin-bottom rounded-sm w-[15px] h-[23px] border border-white/60 shadow-sm shadow-black/50`}
                                 style={cards?.faceColor.startsWith("#") ? { backgroundColor: cards.faceColor } : undefined}
                             ></div>
                         </div>

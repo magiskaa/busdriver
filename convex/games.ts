@@ -127,7 +127,8 @@ export const create = mutation({
 			host: args.userId,
 			players: [args.userId],
 			options: {
-				randomWinCondition: false,
+				randomLosingCondition: false,
+				losingCondition: undefined,
 				halfTheSips: false,
 			},
 			base: {
@@ -253,8 +254,28 @@ export const start = mutation({
 		deckIdx += 15;
 		const remainingDeck = shuffled.slice(deckIdx);
 
+		const losingConditions = [
+			"Least Cards",
+			"Least Sips Received",
+			"Most Sips Received",
+			"Least Sips Given",
+			"Most Sips Given",
+		];
+
+		const losingCondition = game.options?.randomLosingCondition
+			? losingConditions[Math.floor(Math.random() * losingConditions.length)]
+			: "Most Cards";
+
 		await ctx.db.patch(game._id, {
 			status: "active",
+			options: {
+				...(game.options ?? {
+					randomLosingCondition: false,
+					losingCondition: undefined,
+					halfTheSips: false,
+				}),
+				losingCondition,
+			},
 			base: {
 				...game.base,
 				deck: remainingDeck,
@@ -307,7 +328,8 @@ export const rematch = mutation({
 			host: args.host,
 			players: args.players,
 			options: {
-				randomWinCondition: false,
+				randomLosingCondition: false,
+				losingCondition: undefined,
 				halfTheSips: false,
 			},
 			base: {
@@ -345,7 +367,7 @@ export const updateCardCount = mutation({
 	},
 });
 
-export const updateRandomWinCondition = mutation({
+export const updateRandomLosingCondition = mutation({
 	args: {
 		pin: v.string(),
 		state: v.boolean(),
@@ -361,10 +383,37 @@ export const updateRandomWinCondition = mutation({
 		await ctx.db.patch(game._id, {
 			options: {
 				...(game.options ?? {
-					randomWinCondition: false,
+					randomLosingCondition: false,
+					losingCondition: undefined,
 					halfTheSips: false,
 				}),
-				randomWinCondition: args.state,
+				randomLosingCondition: args.state,
+			},
+		});
+	},
+});
+
+export const updateLosingCondition = mutation({
+	args: {
+		pin: v.string(),
+		condition: v.string(),
+	},
+	handler: async (ctx, args) => {
+		const game = await ctx.db
+			.query("games")
+			.withIndex("by_pin", (query) => query.eq("pin", args.pin))
+			.unique();
+
+		if (!game) { throw new Error("Game not found."); }
+
+		await ctx.db.patch(game._id, {
+			options: {
+				...(game.options ?? {
+					randomLosingCondition: false,
+					losingCondition: undefined,
+					halfTheSips: false,
+				}),
+				losingCondition: args.condition,
 			},
 		});
 	},
@@ -386,7 +435,8 @@ export const updateHalfTheSips = mutation({
 		await ctx.db.patch(game._id, {
 			options: {
 				...(game.options ?? {
-					randomWinCondition: false,
+					randomLosingCondition: false,
+					losingCondition: undefined,
 					halfTheSips: false,
 				}),
 				halfTheSips: args.state,

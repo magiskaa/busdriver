@@ -38,7 +38,8 @@ export default defineSchema({
         host: v.id("users"),
         players: v.array(v.id("users")),
         options: v.optional(v.object({
-            randomWinCondition: v.boolean(),
+            randomLosingCondition: v.boolean(),
+            losingCondition: v.optional(v.string()),
             halfTheSips: v.boolean(),
         })),
         base: v.object({
